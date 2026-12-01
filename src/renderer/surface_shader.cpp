@@ -99,6 +99,11 @@ bool initializeSurfaceShader(
 			shader.program,
 			"uVisualizeDebugColors");
 
+	//shader.interpolateDebugColorsLocation =
+		//getShaderUniformLocation(
+			//shader.program,
+			//"uInterpolateDebugColors");
+
 	if (shader.modelLocation < 0 ||
 		shader.viewProjectionLocation < 0 ||
 		shader.textureLocation < 0 ||
@@ -107,7 +112,9 @@ bool initializeSurfaceShader(
 		shader.diffuseStrengthLocation < 0 ||
 		shader.normalBlendLocation < 0 ||
 		shader.visualizeNormalsLocation < 0 ||
-		shader.visualizeDebugColorsLocation < 0)
+		shader.visualizeDebugColorsLocation < 0) 
+		//||
+		//shader.interpolateDebugColorsLocation < 0)
 	{
 		shutdownSurfaceShader(
 			shader);

@@ -65,6 +65,29 @@ void shutdownActiveExperiment(
 }
 
 /***********************************************************
+* Active Experiment Update
+************************************************************/
+
+void updateActiveExperiment(
+	ActiveExperiment& experiment)
+{
+#if LAB_ACTIVE_EXPERIMENT == LAB_EXPERIMENT_NONE
+	(void)experiment;
+
+#elif LAB_ACTIVE_EXPERIMENT == LAB_EXPERIMENT_XZ_COLUMNAR
+	(void)experiment;
+
+#elif LAB_ACTIVE_EXPERIMENT == LAB_EXPERIMENT_FRAGMENT_CLEANUP
+	updateFragmentCleanupExperiment(
+		experiment);
+
+#else
+#error Unknown LAB_ACTIVE_EXPERIMENT
+
+#endif
+}
+
+/***********************************************************
 * Active Experiment Mesh Rebuild
 ************************************************************/
 
@@ -158,16 +181,14 @@ void renderActiveExperimentDebugUiContent(
 
 #elif LAB_ACTIVE_EXPERIMENT == LAB_EXPERIMENT_XZ_COLUMNAR
 	(void)world;
-
 	rebuildRequested =
 		renderXZColumnarExperimentDebugUiContent(
 			experiment);
 
 #elif LAB_ACTIVE_EXPERIMENT == LAB_EXPERIMENT_FRAGMENT_CLEANUP
-	rebuildRequested =
-		renderFragmentCleanupExperimentDebugUiContent(
-			experiment,
-			world);
+	(void)world;
+	renderFragmentCleanupExperimentDebugUiContent(
+		experiment);
 
 #else
 #error Unknown LAB_ACTIVE_EXPERIMENT

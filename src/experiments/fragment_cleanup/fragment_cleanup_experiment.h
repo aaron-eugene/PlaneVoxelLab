@@ -10,6 +10,7 @@
 
 #include "experiments/fragment_cleanup/fragment_cleanup_builder.h"
 #include "experiments/fragment_cleanup/fragment_cleanup_cross_chunk.h"
+#include "experiments/fragment_cleanup/debug/fragment_cleanup_debug.h"
 #include "renderer/gpu_mesh.h"
 #include "renderer/gpu_surface_normals.h"
 #include "renderer/surface_shader.h"
@@ -23,38 +24,6 @@ struct Renderer;
 struct StandardRenderSettings;
 struct TerrainEdits;
 struct TerrainRenderResources;
-
-/***********************************************************
-* Fragment Cleanup Debug Types
-************************************************************/
-
-struct FragmentCleanupDebugStats
-{
-	uint64_t meshCount = 0;
-	uint64_t voxelRangeCount = 0;
-	uint64_t vertexCount = 0;
-	uint64_t indexCount = 0;
-};
-
-enum class FragmentCleanupDebugMode : uint32_t
-{
-	Normal,
-	Materials,
-	BoundarySeeds,
-	BlendDistance
-};
-
-struct FragmentCleanupBlendDebugSettings
-{
-	TerrainTile sourceMaterial = TerrainTile::Rock;
-	TerrainTile targetMaterial = TerrainTile::Grass;
-
-	float baseDistanceMeters = 3.0f;
-	float distanceScale = 1.0f;
-
-	FragmentCleanupDebugMode mode =
-		FragmentCleanupDebugMode::BoundarySeeds;
-};
 
 /***********************************************************
 * Fragment Cleanup Experiment Types
@@ -81,12 +50,7 @@ struct FragmentCleanupExperiment
 	std::vector<FragmentCleanupCrossChunkConnection>
 		crossChunkConnections = {};
 
-	FragmentCleanupBlendDebugSettings blendDebug = {};
-
-	std::vector<std::vector<float>> blendDistances = {};
-	std::vector<std::vector<uint8_t>> blendBoundarySeeds = {};
-
-	FragmentCleanupDebugStats debugStats = {};
+	FragmentCleanupDebugState debug = {};
 };
 
 /***********************************************************
@@ -102,7 +66,14 @@ void shutdownFragmentCleanupExperiment(
 	FragmentCleanupExperiment& experiment);
 
 /***********************************************************
-* Fragment Cleanup Mesh Building
+* Fragment Cleanup Update
+************************************************************/
+
+void updateFragmentCleanupExperiment(
+	FragmentCleanupExperiment& experiment);
+
+/***********************************************************
+* Fragment Cleanup Mesh Rebuilding
 ************************************************************/
 
 bool rebuildFragmentCleanupExperiment(

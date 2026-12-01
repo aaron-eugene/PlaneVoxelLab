@@ -166,6 +166,9 @@ bool updateLab(
 		return false;
 	}
 
+	updateActiveExperiment(
+		lab.activeExperiment);
+
 	if (wasActionPressed(
 		input,
 		InputAction::ToggleSurfaceReference))

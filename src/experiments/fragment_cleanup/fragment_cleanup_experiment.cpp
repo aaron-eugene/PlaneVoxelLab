@@ -13,7 +13,6 @@
 #include "experiments/fragment_cleanup/fragment_cleanup_cross_chunk.h"
 #include "experiments/fragment_cleanup/fragment_cleanup_material_boundaries.h"
 #include "experiments/fragment_cleanup/debug/fragment_cleanup_debug.h"
-#include "fields/field_generators.h"
 #include "lab_world/lab_world.h"
 #include "renderer/gpu_mesh.h"
 #include "renderer/gpu_noise_domain.h"
@@ -69,10 +68,8 @@ static void destroyFragmentCleanupExperimentMeshes(
 	}
 
 	experiment.meshes.clear();
-	experiment.debugStats = {};
 
-	experiment.blendDistances.clear();
-	experiment.blendBoundarySeeds.clear();
+	experiment.debug.stats = {};
 }
 
 static bool uploadFragmentCleanupRenderMesh(
@@ -155,17 +152,6 @@ static bool generateFragmentCleanupSphereNormals(
 	renderMesh.hasSmoothNormals = true;
 
 	return true;
-}
-
-static glm::mat4 getChunkModelMatrix(
-	const ChunkCoord& chunkCoord,
-	const ChunkCoord& renderOriginChunk)
-{
-	return glm::translate(
-		glm::mat4(1.0f),
-		getChunkRelativePosition(
-			chunkCoord,
-			renderOriginChunk));
 }
 
 static bool generateFragmentCleanupHeightmapNormals(
@@ -317,7 +303,22 @@ void shutdownFragmentCleanupExperiment(
 }
 
 /***********************************************************
-* Mesh Building
+* Fragment Cleanup Update
+************************************************************/
+
+void updateFragmentCleanupExperiment(
+	FragmentCleanupExperiment& experiment)
+{
+#ifndef NDEBUG
+	processFragmentCleanupDebugRequests(
+		experiment);
+#else
+	(void)experiment;
+#endif
+}
+
+/***********************************************************
+* Fragment Cleanup Mesh Rebuilding
 ************************************************************/
 
 bool rebuildFragmentCleanupExperiment(
@@ -449,6 +450,8 @@ bool rebuildFragmentCleanupExperiment(
 #ifndef NDEBUG
 	updateFragmentCleanupBlendDebug(
 		experiment);
+
+	experiment.debug.requests = {};
 #endif
 
 	//--------------------------------------------------
@@ -509,6 +512,21 @@ bool rebuildFragmentCleanupExperiment(
 		experiment);
 
 	return true;
+}
+
+/***********************************************************
+* Rendering Helpers
+************************************************************/
+
+static glm::mat4 getChunkModelMatrix(
+	const ChunkCoord& chunkCoord,
+	const ChunkCoord& renderOriginChunk)
+{
+	return glm::translate(
+		glm::mat4(1.0f),
+		getChunkRelativePosition(
+			chunkCoord,
+			renderOriginChunk));
 }
 
 /***********************************************************

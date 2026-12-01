@@ -11,6 +11,7 @@
 
 #include "experiments/fragment_cleanup/fragment_cleanup_builder.h"
 #include "experiments/fragment_cleanup/fragment_cleanup_experiment.h"
+#include "experiments/fragment_cleanup/fragment_cleanup_world_keys.h"
 #include "spatial/spatial_constants.h"
 
 #include <algorithm>
@@ -26,19 +27,6 @@
 
 namespace
 {
-	struct WorldSampleKey
-	{
-		int64_t x = 0;
-		int64_t y = 0;
-		int64_t z = 0;
-	};
-
-	struct WorldIntersectionKey
-	{
-		WorldSampleKey sampleA = {};
-		WorldSampleKey sampleB = {};
-	};
-
 	struct WorldSurfaceEdgeKey
 	{
 		WorldIntersectionKey vertexA = {};
@@ -55,32 +43,6 @@ namespace
 /***********************************************************
 * Key Comparison Helpers
 ************************************************************/
-
-static bool isWorldSampleKeyLess(
-	const WorldSampleKey& a,
-	const WorldSampleKey& b)
-{
-	return
-		std::tie(a.x, a.y, a.z) <
-		std::tie(b.x, b.y, b.z);
-}
-
-static bool isWorldIntersectionKeyLess(
-	const WorldIntersectionKey& a,
-	const WorldIntersectionKey& b)
-{
-	if (isWorldSampleKeyLess(a.sampleA, b.sampleA))
-	{
-		return true;
-	}
-
-	if (isWorldSampleKeyLess(b.sampleA, a.sampleA))
-	{
-		return false;
-	}
-
-	return isWorldSampleKeyLess(a.sampleB, b.sampleB);
-}
 
 static bool isWorldSurfaceEdgeKeyLess(
 	const WorldSurfaceEdgeKey& a,
@@ -118,45 +80,6 @@ static bool isCrossChunkEdgeOccurrenceEqual(
 /***********************************************************
 * World Key Helpers
 ************************************************************/
-
-static WorldSampleKey makeWorldSampleKey(
-	const ChunkCoord& chunkCoord,
-	const SampleCoord& sampleCoord)
-{
-	return
-	{
-		static_cast<int64_t>(chunkCoord.x) * CHUNK_SIZE +
-			sampleCoord.x,
-
-		static_cast<int64_t>(chunkCoord.y) * CHUNK_SIZE +
-			sampleCoord.y,
-
-		static_cast<int64_t>(chunkCoord.z) * CHUNK_SIZE +
-			sampleCoord.z
-	};
-}
-
-static WorldIntersectionKey makeWorldIntersectionKey(
-	const ChunkCoord& chunkCoord,
-	const SurfaceIntersectionKey& key)
-{
-	WorldIntersectionKey result = {};
-
-	result.sampleA =
-		makeWorldSampleKey(chunkCoord, key.sampleA);
-
-	result.sampleB =
-		makeWorldSampleKey(chunkCoord, key.sampleB);
-
-	if (isWorldSampleKeyLess(
-		result.sampleB,
-		result.sampleA))
-	{
-		std::swap(result.sampleA, result.sampleB);
-	}
-
-	return result;
-}
 
 static WorldSurfaceEdgeKey makeWorldSurfaceEdgeKey(
 	const ChunkCoord& chunkCoord,

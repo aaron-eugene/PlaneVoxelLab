@@ -377,6 +377,12 @@
     <ClCompile Include="src\experiments\fragment_cleanup\debug\fragment_cleanup_debug_ui.cpp">
       <Filter>src\experiments\fragment_cleanup\debug</Filter>
     </ClCompile>
+    <ClCompile Include="src\experiments\fragment_cleanup\fragment_cleanup_world_keys.cpp">
+      <Filter>src\experiments\fragment_cleanup</Filter>
+    </ClCompile>
+    <ClCompile Include="src\experiments\fragment_cleanup\fragment_cleanup_blend_graph.cpp">
+      <Filter>src\experiments\fragment_cleanup</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src\lab\active_experiment.h">
@@ -561,6 +567,12 @@
     </ClInclude>
     <ClInclude Include="src\experiments\fragment_cleanup\debug\fragment_cleanup_debug_ui.h">
       <Filter>src\experiments\fragment_cleanup\debug</Filter>
+    </ClInclude>
+    <ClInclude Include="src\experiments\fragment_cleanup\fragment_cleanup_world_keys.h">
+      <Filter>src\experiments\fragment_cleanup</Filter>
+    </ClInclude>
+    <ClInclude Include="src\experiments\fragment_cleanup\fragment_cleanup_blend_graph.h">
+      <Filter>src\experiments\fragment_cleanup</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

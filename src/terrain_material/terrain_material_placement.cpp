@@ -207,6 +207,84 @@ static float smoothMaterialTransition(
 		(t * (t * 6.0f - 15.0f) + 10.0f);
 }
 
+static float getBoundaryTransition(
+	const WorldMetricCoordinate& worldHeight,
+	const WorldMetricCoordinate& boundaryHeight,
+	float noiseValue,
+	float transitionWidthMeters)
+{
+	const float halfWidth =
+		transitionWidthMeters * 0.5f;
+
+	const float evaluationDistance =
+		BOUNDARY_INFLUENCE_DISTANCE + halfWidth;
+
+	//--------------------------------------------------
+	// Bound World-Coordinate Arithmetic
+	//--------------------------------------------------
+
+	const WorldMetricCoordinate minimumHeight =
+		offsetWorldMetricCoordinate(
+			boundaryHeight,
+			-evaluationDistance);
+
+	const WorldMetricCoordinate maximumHeight =
+		offsetWorldMetricCoordinate(
+			boundaryHeight,
+			evaluationDistance);
+
+	if (compareWorldMetricCoordinates(
+		worldHeight,
+		minimumHeight) <= 0)
+	{
+		return 0.0f;
+	}
+
+	if (compareWorldMetricCoordinates(
+		worldHeight,
+		maximumHeight) >= 0)
+	{
+		return 1.0f;
+	}
+
+	//--------------------------------------------------
+	// Evaluate Perturbed Boundary
+	//--------------------------------------------------
+
+	const double relativeHeight =
+		static_cast<double>(
+			worldHeight.wholeMeters -
+			boundaryHeight.wholeMeters) +
+		static_cast<double>(
+			worldHeight.fractionalMeter) -
+		static_cast<double>(
+			boundaryHeight.fractionalMeter);
+
+	const float influence =
+		getBoundaryInfluence(
+			worldHeight,
+			boundaryHeight);
+
+	const double offset =
+		static_cast<double>(noiseValue) *
+		static_cast<double>(
+			BOUNDARY_PERTURBATION_AMPLITUDE) *
+		static_cast<double>(influence);
+
+	const double distance =
+		relativeHeight - offset;
+
+	//--------------------------------------------------
+	// Continuous Material Transition
+	//--------------------------------------------------
+
+	const float t =
+		static_cast<float>(
+			distance / transitionWidthMeters + 0.5);
+
+	return smoothMaterialTransition(t);
+}
+
 static float sampleGrassCoverageNoise(
 	const ChunkCoord& chunkCoord,
 	const glm::vec3& position)
@@ -405,3 +483,70 @@ TerrainTile classifyTerrainMaterial(
 	return tile;
 }
 
+TerrainMaterialWeights calculateTerrainMaterialWeights(
+	const ChunkCoord& chunkCoord,
+	const glm::vec3& position,
+	const glm::vec3& normal,
+	float transitionWidthMeters)
+{
+	(void)normal;
+
+	transitionWidthMeters =
+		std::max(transitionWidthMeters, 0.1f);
+
+	const WorldMetricCoordinate worldHeight =
+		getWorldMetricCoordinate(
+			chunkCoord.y,
+			position.y);
+
+	const float noiseValue =
+		sampleBoundaryNoise(
+			chunkCoord,
+			position);
+
+	//--------------------------------------------------
+	// Continuous Elevation Transitions
+	//--------------------------------------------------
+
+	const float sandToGrass =
+		getBoundaryTransition(
+			worldHeight,
+			SAND_TO_GRASS_HEIGHT,
+			noiseValue,
+			transitionWidthMeters);
+
+	const float grassToRock =
+		getBoundaryTransition(
+			worldHeight,
+			GRASS_TO_ROCK_HEIGHT,
+			noiseValue,
+			transitionWidthMeters);
+
+	const float rockToSnow =
+		getBoundaryTransition(
+			worldHeight,
+			ROCK_TO_SNOW_HEIGHT,
+			noiseValue,
+			transitionWidthMeters);
+
+	//--------------------------------------------------
+	// Baseline Material Distribution
+	//--------------------------------------------------
+
+	TerrainMaterialWeights weights = {};
+
+	weights.sand =
+		1.0f - sandToGrass;
+
+	weights.grass =
+		sandToGrass * (1.0f - grassToRock);
+
+	weights.rock =
+		sandToGrass * grassToRock *
+		(1.0f - rockToSnow);
+
+	weights.snow =
+		sandToGrass * grassToRock * rockToSnow;
+
+	return weights;
+}

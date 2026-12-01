@@ -67,6 +67,13 @@ void shutdownActiveExperiment(
 	ActiveExperiment& experiment);
 
 /***********************************************************
+* Active Experiment Update
+************************************************************/
+
+void updateActiveExperiment(
+	ActiveExperiment& experiment);
+
+/***********************************************************
 * Active Experiment Mesh Rebuild
 ************************************************************/
 

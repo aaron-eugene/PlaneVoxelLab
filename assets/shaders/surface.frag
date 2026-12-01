@@ -1,8 +1,6 @@
 ///////////////////////////////////////////////////////////////////////////////
-// fragment_cleanup.frag
-// =====================
-//
-// Implements experimental surface shading for Fragment Cleanup.
+// surface.frag
+// ============
 //
 // Blends geometric face normals with GPU-generated continuous surface
 // normals for lighting. Supports direct normal visualization to inspect
@@ -36,8 +34,7 @@ uniform float uNormalBlend;
 
 uniform bool uVisualizeNormals;
 uniform bool uVisualizeDebugColors;
-
-uniform int uDebugVisualizationMode;
+uniform bool uInterpolateDebugColors;
 
 /***********************************************************
 * Fragment Output
@@ -68,7 +65,7 @@ void main()
 
     if (uVisualizeDebugColors)
     {
-        outColor = vec4(debugColor, 1.0);
+        outColor = vec4(vertexColor, 1.0);
         return;
     }
 

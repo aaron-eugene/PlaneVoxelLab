@@ -41,6 +41,7 @@ struct SurfaceShader
 	int visualizeNormalsLocation = -1;
 
 	int visualizeDebugColorsLocation = -1;
+	int interpolateDebugColorsLocation = -1;
 };
 
 struct SurfaceRenderSettings
@@ -48,6 +49,7 @@ struct SurfaceRenderSettings
 	float normalBlend = 0.0f;
 	bool visualizeNormals = false;
 	bool visualizeDebugColors = false;
+	bool interpolateDebugColors = false;
 };
 
 /***********************************************************
