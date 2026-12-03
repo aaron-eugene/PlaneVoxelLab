@@ -198,7 +198,6 @@
     <ClCompile Include="src\lab_world\lab_world.cpp" />
     <ClCompile Include="src\main.cpp" />
     <ClCompile Include="src\math\noise.cpp" />
-    <ClCompile Include="src\renderer\gpu_material_weights.cpp" />
     <ClCompile Include="src\renderer\gpu_mesh.cpp" />
     <ClCompile Include="src\renderer\gpu_noise_domain.cpp" />
     <ClCompile Include="src\renderer\gpu_surface_normals.cpp" />
@@ -257,7 +256,6 @@
     <ClInclude Include="src\lab_world\lab_world_constants.h" />
     <ClInclude Include="src\math\math_utils.h" />
     <ClInclude Include="src\math\noise.h" />
-    <ClInclude Include="src\renderer\gpu_material_weights.h" />
     <ClInclude Include="src\renderer\gpu_mesh.h" />
     <ClInclude Include="src\renderer\gpu_noise_domain.h" />
     <ClInclude Include="src\renderer\gpu_surface_normals.h" />

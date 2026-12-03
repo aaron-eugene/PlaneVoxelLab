@@ -12,7 +12,6 @@
 #include "experiments/fragment_cleanup/fragment_cleanup_builder.h"
 #include "experiments/fragment_cleanup/fragment_cleanup_cross_chunk.h"
 #include "experiments/fragment_cleanup/debug/fragment_cleanup_debug.h"
-#include "renderer/gpu_material_weights.h"
 #include "renderer/gpu_mesh.h"
 #include "renderer/gpu_surface_normals.h"
 #include "renderer/surface_shader.h"
@@ -40,8 +39,6 @@ struct FragmentCleanupRenderMesh
 
 	GpuSurfaceNormalBuffer smoothNormals = {};
 	bool hasSmoothNormals = false;
-
-	GpuMaterialWeightBuffer materialWeights = {};
 };
 
 struct FragmentCleanupExperiment
@@ -56,13 +53,6 @@ struct FragmentCleanupExperiment
 
 	FragmentCleanupDebugState debug = {};
 };
-
-/***********************************************************
-* Fragment Cleanup Material Weights
-************************************************************/
-
-bool updateFragmentCleanupMaterialWeights(
-	FragmentCleanupExperiment& experiment);
 
 /***********************************************************
 * Fragment Cleanup Lifecycle

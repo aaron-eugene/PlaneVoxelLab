@@ -38,14 +38,6 @@ struct SurfaceShader
 	int normalBlendLocation = -1;
 	int visualizeNormalsLocation = -1;
 	int visualizeDebugColorsLocation = -1;
-
-	int materialBlendModeLocation = -1;
-};
-
-enum class SurfaceMaterialBlendMode
-{
-	Linear,
-	Coverage
 };
 
 struct SurfaceRenderSettings
@@ -53,9 +45,6 @@ struct SurfaceRenderSettings
 	float normalBlend = 0.0f;
 	bool visualizeNormals = false;
 	bool visualizeDebugColors = false;
-
-	SurfaceMaterialBlendMode materialBlendMode =
-		SurfaceMaterialBlendMode::Linear;
 };
 
 /***********************************************************

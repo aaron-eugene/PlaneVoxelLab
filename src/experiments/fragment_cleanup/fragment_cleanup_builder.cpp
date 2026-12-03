@@ -267,22 +267,28 @@ static bool appendOrientedTriangle(
 			normal);
 
 	const glm::vec2 uvA =
-		getVoxelProjectedUv(
-			pointA,
-			normal,
-			voxelCoord);
+		getTerrainAtlasUv(
+			getVoxelProjectedUv(
+				pointA,
+				normal,
+				voxelCoord),
+			material);
 
 	const glm::vec2 uvB =
-		getVoxelProjectedUv(
-			finalPointB,
-			normal,
-			voxelCoord);
+		getTerrainAtlasUv(
+			getVoxelProjectedUv(
+				finalPointB,
+				normal,
+				voxelCoord),
+			material);
 
 	const glm::vec2 uvC =
-		getVoxelProjectedUv(
-			finalPointC,
-			normal,
-			voxelCoord);
+		getTerrainAtlasUv(
+			getVoxelProjectedUv(
+				finalPointC,
+				normal,
+				voxelCoord),
+			material);
 
 	mesh.vertices.push_back(
 		{ pointA, normal, color, uvA });

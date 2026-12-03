@@ -5,7 +5,6 @@
 // Declares OpenGL GPU mesh resources and upload helpers for the renderer's
 // supported vertex formats.
 //
-//
 ///////////////////////////////////////////////////////////////////////////////
 
 #pragma once
@@ -44,10 +43,6 @@ void attachGpuMeshSmoothNormals(
 	const GpuMesh& mesh,
 	uint32_t normalBuffer);
 
-void attachGpuMeshMaterialWeights(
-	const GpuMesh& mesh,
-	uint32_t weightBuffer);
-
 bool createColoredGpuMesh(
 	GpuMesh& mesh,
 	const ColoredVertex* vertices,
@@ -64,4 +59,5 @@ bool createStandardGpuMesh(
 	uint32_t indexCount,
 	GpuPrimitiveType primitiveType);
 
-void destroyGpuMesh(GpuMesh& mesh);
+void destroyGpuMesh(
+	GpuMesh& mesh);

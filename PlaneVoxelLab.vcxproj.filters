@@ -374,9 +374,6 @@
     <ClCompile Include="src\experiments\fragment_cleanup\fragment_cleanup_world_keys.cpp">
       <Filter>src\experiments\fragment_cleanup</Filter>
     </ClCompile>
-    <ClCompile Include="src\renderer\gpu_material_weights.cpp">
-      <Filter>src\renderer</Filter>
-    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src\lab\active_experiment.h">
@@ -558,9 +555,6 @@
     </ClInclude>
     <ClInclude Include="src\experiments\fragment_cleanup\fragment_cleanup_world_keys.h">
       <Filter>src\experiments\fragment_cleanup</Filter>
-    </ClInclude>
-    <ClInclude Include="src\renderer\gpu_material_weights.h">
-      <Filter>src\renderer</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>
