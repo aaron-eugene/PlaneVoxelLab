@@ -1,12 +1,9 @@
-
 ///////////////////////////////////////////////////////////////////////////////
 // renderer/surface_shader.cpp
 // ===========================
 //
-// Implements rendering of surfaces with geometric and continuous normals.
-//
-// The shader blends the two normal sources for lighting and supports
-// direct visualization of the resulting normals.
+// Implements textured surface rendering with configurable geometric and
+// continuous normal blending, directional lighting, and debug visualization.
 //
 ///////////////////////////////////////////////////////////////////////////////
 
@@ -99,10 +96,10 @@ bool initializeSurfaceShader(
 			shader.program,
 			"uVisualizeDebugColors");
 
-	//shader.interpolateDebugColorsLocation =
-		//getShaderUniformLocation(
-			//shader.program,
-			//"uInterpolateDebugColors");
+	shader.materialBlendModeLocation =
+		getShaderUniformLocation(
+			shader.program,
+			"uMaterialBlendMode");
 
 	if (shader.modelLocation < 0 ||
 		shader.viewProjectionLocation < 0 ||
@@ -112,9 +109,8 @@ bool initializeSurfaceShader(
 		shader.diffuseStrengthLocation < 0 ||
 		shader.normalBlendLocation < 0 ||
 		shader.visualizeNormalsLocation < 0 ||
-		shader.visualizeDebugColorsLocation < 0) 
-		//||
-		//shader.interpolateDebugColorsLocation < 0)
+		shader.visualizeDebugColorsLocation < 0 ||
+		shader.materialBlendModeLocation < 0)
 	{
 		shutdownSurfaceShader(
 			shader);
@@ -203,6 +199,11 @@ void renderSurfaceMesh(
 	glUniform1i(
 		shader.visualizeDebugColorsLocation,
 		surfaceSettings.visualizeDebugColors ? 1 : 0);
+
+	glUniform1i(
+		shader.materialBlendModeLocation,
+		static_cast<GLint>(
+			surfaceSettings.materialBlendMode));
 
 	glBindTextureUnit(
 		textureUnit,

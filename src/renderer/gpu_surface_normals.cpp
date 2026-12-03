@@ -1,4 +1,3 @@
-
 ///////////////////////////////////////////////////////////////////////////////
 // renderer/gpu_surface_normals.cpp
 // ================================
@@ -6,7 +5,7 @@
 // Implements GPU surface-normal buffer management and compute-based
 // generation of continuous normals from procedural density fields.
 //
-// The initial implementation supports sphere density fields.
+// Supports sphere and heightmap density fields.
 //
 ///////////////////////////////////////////////////////////////////////////////
 
@@ -40,6 +39,24 @@ static constexpr const char* NORMAL_COMPUTE_SHADER_PATH =
 
 static constexpr const char* WORLD_POSITION_SHADER_PATH =
 "assets/shaders/spatial/world_position.glsl";
+
+static constexpr const char* WORLD_METRIC_COORD_SHADER_PATH =
+"assets/shaders/spatial/world_metric_coordinate.glsl";
+
+static constexpr const char* WIDE_INTEGER_SHADER_PATH =
+"assets/shaders/math/wide_integer.glsl";
+
+static constexpr const char* NOISE_COORDS_SHADER_PATH =
+"assets/shaders/math/noise_coordinates.glsl";
+
+static constexpr const char* VALUE_NOISE_SHADER_PATH =
+"assets/shaders/math/value_noise.glsl";
+
+static constexpr const char* FRACTAL_NOISE_SHADER_PATH =
+"assets/shaders/math/fractal_noise.glsl";
+
+static constexpr const char* HEIGHTMAP_NORMALS_SHADER_PATH =
+"assets/shaders/math/heightmap_normals.glsl";
 
 static constexpr const char* SPHERE_DENSITY_SHADER_PATH =
 "assets/shaders/fields/sphere_density.glsl";
@@ -86,31 +103,31 @@ static bool loadGpuHeightmapNormalComputeSource(
 	return
 		insertGpuNormalShaderModule(
 			computeSource,
-			"assets/shaders/spatial/world_position.glsl",
+			WORLD_POSITION_SHADER_PATH,
 			"// @WORLD_POSITION_IMPLEMENTATION@") &&
 		insertGpuNormalShaderModule(
 			computeSource,
-			"assets/shaders/spatial/world_metric_coordinate.glsl",
+			WORLD_METRIC_COORD_SHADER_PATH,
 			"// @WORLD_METRIC_COORDINATE_IMPLEMENTATION@") &&
 		insertGpuNormalShaderModule(
 			computeSource,
-			"assets/shaders/math/wide_integer.glsl",
+			WIDE_INTEGER_SHADER_PATH,
 			"// @WIDE_INTEGER_IMPLEMENTATION@") &&
 		insertGpuNormalShaderModule(
 			computeSource,
-			"assets/shaders/math/noise_coordinates.glsl",
+			NOISE_COORDS_SHADER_PATH,
 			"// @NOISE_COORDINATE_IMPLEMENTATION@") &&
 		insertGpuNormalShaderModule(
 			computeSource,
-			"assets/shaders/math/value_noise.glsl",
+			VALUE_NOISE_SHADER_PATH,
 			"// @VALUE_NOISE_IMPLEMENTATION@") &&
 		insertGpuNormalShaderModule(
 			computeSource,
-			"assets/shaders/math/fractal_noise.glsl",
+			FRACTAL_NOISE_SHADER_PATH,
 			"// @FRACTAL_NOISE_IMPLEMENTATION@") &&
 		insertGpuNormalShaderModule(
 			computeSource,
-			"assets/shaders/math/heightmap_normals.glsl",
+			HEIGHTMAP_NORMALS_SHADER_PATH,
 			"// @HEIGHTMAP_NORMALS_IMPLEMENTATION@");
 }
 

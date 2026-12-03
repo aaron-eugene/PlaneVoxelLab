@@ -1,13 +1,11 @@
-
 ///////////////////////////////////////////////////////////////////////////////
 // renderer/surface_shader.h
 // =========================
 //
-// Declares a rendering path for surfaces with geometric and continuous
-// normals.
+// Declares rendering support for surfaces with geometric and continuous
+// normals, configurable lighting, texturing, and debug visualization.
 //
-// Supports normal blending, normal visualization, texturing, and basic
-// directional lighting. Normal generation is handled separately.
+// Normal generation is handled separately.
 //
 ///////////////////////////////////////////////////////////////////////////////
 
@@ -39,9 +37,15 @@ struct SurfaceShader
 
 	int normalBlendLocation = -1;
 	int visualizeNormalsLocation = -1;
-
 	int visualizeDebugColorsLocation = -1;
-	int interpolateDebugColorsLocation = -1;
+
+	int materialBlendModeLocation = -1;
+};
+
+enum class SurfaceMaterialBlendMode
+{
+	Linear,
+	Coverage
 };
 
 struct SurfaceRenderSettings
@@ -49,7 +53,9 @@ struct SurfaceRenderSettings
 	float normalBlend = 0.0f;
 	bool visualizeNormals = false;
 	bool visualizeDebugColors = false;
-	bool interpolateDebugColors = false;
+
+	SurfaceMaterialBlendMode materialBlendMode =
+		SurfaceMaterialBlendMode::Linear;
 };
 
 /***********************************************************

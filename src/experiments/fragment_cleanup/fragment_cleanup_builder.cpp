@@ -2,8 +2,11 @@
 // experiments/fragment_cleanup/fragment_cleanup_builder.cpp
 // ==========================================================
 //
-// Implements voxel-owned marching tetrahedra surface generation and
-// exposed-face construction for the fragment cleanup experiment.
+// Implements voxel-owned marching tetrahedra surface generation,
+// including render geometry and canonical surface topology.
+//
+// Also implements experimental density-clipped exposed faces for
+// excavation. These faces do not yet participate in surface topology.
 //
 ///////////////////////////////////////////////////////////////////////////////
 
@@ -264,28 +267,22 @@ static bool appendOrientedTriangle(
 			normal);
 
 	const glm::vec2 uvA =
-		getTerrainAtlasUv(
-			getVoxelProjectedUv(
-				pointA,
-				normal,
-				voxelCoord),
-			material);
+		getVoxelProjectedUv(
+			pointA,
+			normal,
+			voxelCoord);
 
 	const glm::vec2 uvB =
-		getTerrainAtlasUv(
-			getVoxelProjectedUv(
-				finalPointB,
-				normal,
-				voxelCoord),
-			material);
+		getVoxelProjectedUv(
+			finalPointB,
+			normal,
+			voxelCoord);
 
 	const glm::vec2 uvC =
-		getTerrainAtlasUv(
-			getVoxelProjectedUv(
-				finalPointC,
-				normal,
-				voxelCoord),
-			material);
+		getVoxelProjectedUv(
+			finalPointC,
+			normal,
+			voxelCoord);
 
 	mesh.vertices.push_back(
 		{ pointA, normal, color, uvA });
@@ -942,7 +939,6 @@ void clearFragmentCleanupMesh(
 	mesh.voxelRanges.clear();
 	mesh.topologyTriangles.clear();
 	mesh.adjacency.clear();
-	mesh.materialBoundaries.clear();
 }
 
 void appendFragmentCleanupVoxel(

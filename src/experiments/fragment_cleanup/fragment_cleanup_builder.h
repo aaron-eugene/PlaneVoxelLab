@@ -2,8 +2,10 @@
 // experiments/fragment_cleanup/fragment_cleanup_builder.h
 // =======================================================
 //
-// Declares voxel-owned marching tetrahedra mesh generation for the
-// fragment cleanup experiment.
+// Declares voxel-owned marching tetrahedra surface generation,
+// including render geometry, topology, and voxel ownership.
+//
+// Also declares experimental exposed-face generation for excavation.
 //
 ///////////////////////////////////////////////////////////////////////////////
 
@@ -58,12 +60,6 @@ struct FragmentCleanupTriangleAdjacency
 	};
 };
 
-struct FragmentCleanupMaterialBoundary
-{
-	uint32_t triangleIndex = 0;
-	uint32_t edgeIndex = 0;
-};
-
 struct FragmentCleanupVoxelRange
 {
 	VoxelCoord coord = {};
@@ -82,8 +78,6 @@ struct FragmentCleanupMesh
 	std::vector<FragmentCleanupTopologyTriangle> topologyTriangles = {};
 
 	std::vector<FragmentCleanupTriangleAdjacency> adjacency = {};
-
-	std::vector<FragmentCleanupMaterialBoundary> materialBoundaries = {};
 };
 
 /***********************************************************

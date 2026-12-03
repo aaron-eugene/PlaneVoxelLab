@@ -1,6 +1,10 @@
-////////////////////////////////////////////////////////////////////////////
-// surface.vert
-// ============
+
+///////////////////////////////////////////////////////////////////////////////
+// assets/shaders/surface.vert
+// ===========================
+//
+// Transforms surface geometry and passes geometric/continuous normals,
+// vertex colors, tile-local UVs, and material weights to the fragment shader.
 //
 ///////////////////////////////////////////////////////////////////////////////
 
@@ -15,6 +19,7 @@ layout(location = 1) in vec3 inFlatNormal;
 layout(location = 2) in vec3 inColor;
 layout(location = 3) in vec2 inTileUv;
 layout(location = 4) in vec3 inSmoothNormal;
+layout(location = 5) in vec4 inMaterialWeights;
 
 /***********************************************************
 * Uniforms
@@ -30,8 +35,9 @@ uniform mat4 uViewProjection;
 flat out vec3 flatNormal;
 out vec3 smoothNormal;
 out vec3 vertexColor;
-flat out vec3 debugColor;
 out vec2 tileUv;
+out vec4 materialWeights;
+out vec3 coveragePosition;
 
 /***********************************************************
 * Vertex Shader
@@ -48,11 +54,14 @@ void main()
         normalMatrix * inSmoothNormal);
 
     vertexColor = inColor;
-    debugColor = inColor;
     tileUv = inTileUv;
+    materialWeights = inMaterialWeights;
+
+    vec4 transformedPosition =
+        uModel * vec4(inPosition, 1.0);
+
+    coveragePosition = transformedPosition.xyz;
 
     gl_Position =
-        uViewProjection *
-        uModel *
-        vec4(inPosition, 1.0);
+        uViewProjection * transformedPosition;
 }

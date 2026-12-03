@@ -11,9 +11,9 @@
 #include "chunk/chunk.h"
 #include "experiments/fragment_cleanup/fragment_cleanup_adjacency.h"
 #include "experiments/fragment_cleanup/fragment_cleanup_cross_chunk.h"
-#include "experiments/fragment_cleanup/fragment_cleanup_material_boundaries.h"
 #include "experiments/fragment_cleanup/debug/fragment_cleanup_debug.h"
 #include "lab_world/lab_world.h"
+#include "renderer/gpu_material_weights.h"
 #include "renderer/gpu_mesh.h"
 #include "renderer/gpu_noise_domain.h"
 #include "renderer/gpu_surface_normals.h"
@@ -21,15 +21,18 @@
 #include "renderer/standard_render_settings.h"
 #include "surface_map/surface_map.h"
 #include "terrain_edit/terrain_edit.h"
+#include "terrain_material/terrain_material_placement.h"
 #include "terrain_render/terrain_render_resources.h"
 
 #include <glm/ext/matrix_transform.hpp>
+#include <glm/ext/vector_float4.hpp>
 
 #include <cassert>
 #include <cstdint>
 #include <cstdio>
 #include <limits>
 #include <utility>
+#include <vector>
 
 #if defined(PVL_ENABLE_EXPERIMENT_VALIDATION)
 #include "experiments/fragment_cleanup/debug/fragment_cleanup_validation.h"
@@ -46,6 +49,9 @@
 static void destroyFragmentCleanupRenderMesh(
 	FragmentCleanupRenderMesh& renderMesh)
 {
+	destroyGpuMaterialWeightBuffer(
+		renderMesh.materialWeights);
+
 	destroyGpuSurfaceNormalBuffer(
 		renderMesh.smoothNormals);
 
@@ -188,6 +194,85 @@ static bool generateFragmentCleanupHeightmapNormals(
 }
 
 /***********************************************************
+* Material Weight Helpers
+************************************************************/
+
+static bool updateFragmentCleanupRenderMeshMaterialWeights(
+	FragmentCleanupRenderMesh& renderMesh,
+	float transitionWidthMeters)
+{
+	if (renderMesh.gpuMesh.vertexCount == 0)
+	{
+		return true;
+	}
+
+	assert(renderMesh.gpuMesh.vertexArray != 0);
+	assert(renderMesh.gpuMesh.vertexBuffer != 0);
+
+	assert(
+		renderMesh.cpuMesh.vertices.size() ==
+		renderMesh.gpuMesh.vertexCount);
+
+	std::vector<glm::vec4> weights = {};
+
+	weights.reserve(
+		renderMesh.cpuMesh.vertices.size());
+
+	for (const StandardVertex& vertex :
+		renderMesh.cpuMesh.vertices)
+	{
+		const WorldPosition worldPosition =
+			makeWorldPosition(
+				renderMesh.coord,
+				vertex.position);
+
+		const TerrainMaterialWeights materialWeights =
+			calculateTerrainMaterialWeights(
+				worldPosition.chunk,
+				worldPosition.localPosition,
+				vertex.normal,
+				transitionWidthMeters);
+
+		weights.emplace_back(
+			materialWeights.grass,
+			materialWeights.sand,
+			materialWeights.rock,
+			materialWeights.snow);
+	}
+
+	GpuMaterialWeightBuffer& buffer =
+		renderMesh.materialWeights;
+
+	if (buffer.handle == 0)
+	{
+		if (!createGpuMaterialWeightBuffer(
+			buffer,
+			renderMesh.gpuMesh.vertexCount))
+		{
+			return false;
+		}
+
+		attachGpuMeshMaterialWeights(
+			renderMesh.gpuMesh,
+			buffer.handle);
+	}
+	else
+	{
+		assert(
+			buffer.weightCount ==
+			renderMesh.gpuMesh.vertexCount);
+	}
+
+	updateGpuMaterialWeightBuffer(
+		buffer,
+		weights.data(),
+		static_cast<uint32_t>(
+			weights.size()));
+
+	return true;
+}
+
+/***********************************************************
 * Mesh Building Helpers
 ************************************************************/
 
@@ -248,6 +333,31 @@ static bool prepareFragmentCleanupGpuHeightmap(
 			"Unsupported GPU heightmap configuration");
 
 		return false;
+	}
+
+	return true;
+}
+
+
+/***********************************************************
+* Fragment Cleanup Material Weights
+************************************************************/
+
+bool updateFragmentCleanupMaterialWeights(
+	FragmentCleanupExperiment& experiment)
+{
+	const float transitionWidthMeters =
+		experiment.debug.material.transitionWidthMeters;
+
+	for (FragmentCleanupRenderMesh& renderMesh :
+		experiment.meshes)
+	{
+		if (!updateFragmentCleanupRenderMeshMaterialWeights(
+			renderMesh,
+			transitionWidthMeters))
+		{
+			return false;
+		}
 	}
 
 	return true;
@@ -409,9 +519,6 @@ bool rebuildFragmentCleanupExperiment(
 			return false;
 		}
 
-		buildFragmentCleanupMaterialBoundaries(
-			renderMesh.cpuMesh);
-
 #if defined(PVL_ENABLE_EXPERIMENT_VALIDATION)
 		validateFragmentCleanupAdjacency(
 			renderMesh.cpuMesh);
@@ -448,7 +555,7 @@ bool rebuildFragmentCleanupExperiment(
 #endif
 
 #ifndef NDEBUG
-	updateFragmentCleanupBlendDebug(
+	updateFragmentCleanupMaterialDebug(
 		experiment);
 
 	experiment.debug.requests = {};
@@ -502,6 +609,23 @@ bool rebuildFragmentCleanupExperiment(
 				return false;
 			}
 		}
+	}
+
+	//--------------------------------------------------
+	// Initialize Material Weights
+	//--------------------------------------------------
+
+	if (!updateFragmentCleanupMaterialWeights(
+		experiment))
+	{
+		std::printf(
+			"Failed to initialize fragment cleanup "
+			"material weights.\n");
+
+		destroyFragmentCleanupExperimentMeshes(
+			experiment);
+
+		return false;
 	}
 
 	//--------------------------------------------------

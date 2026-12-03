@@ -44,6 +44,10 @@ void attachGpuMeshSmoothNormals(
 	const GpuMesh& mesh,
 	uint32_t normalBuffer);
 
+void attachGpuMeshMaterialWeights(
+	const GpuMesh& mesh,
+	uint32_t weightBuffer);
+
 bool createColoredGpuMesh(
 	GpuMesh& mesh,
 	const ColoredVertex* vertices,

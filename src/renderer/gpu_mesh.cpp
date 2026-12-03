@@ -27,11 +27,13 @@ static constexpr uint32_t NORMAL_ATTRIBUTE_LOCATION = 1;
 static constexpr uint32_t COLOR_ATTRIBUTE_LOCATION = 2;
 static constexpr uint32_t TILE_UV_ATTRIBUTE_LOCATION = 3;
 static constexpr uint32_t SMOOTH_NORMAL_ATTRIBUTE_LOCATION = 4;
+static constexpr uint32_t MATERIAL_WEIGHT_ATTRIBUTE_LOCATION = 5;
 
 static constexpr uint32_t COLORED_VERTEX_COLOR_ATTRIBUTE_LOCATION = 1;
 
 static constexpr uint32_t VERTEX_BUFFER_BINDING_INDEX = 0;
 static constexpr uint32_t SMOOTH_NORMAL_BUFFER_BINDING_INDEX = 1;
+static constexpr uint32_t MATERIAL_WEIGHT_BUFFER_BINDING_INDEX = 2;
 
 /***********************************************************
 * GPU Mesh Creation Helpers
@@ -270,6 +272,38 @@ void attachGpuMeshSmoothNormals(
 		mesh.vertexArray,
 		SMOOTH_NORMAL_ATTRIBUTE_LOCATION,
 		SMOOTH_NORMAL_BUFFER_BINDING_INDEX);
+}
+
+void attachGpuMeshMaterialWeights(
+	const GpuMesh& mesh,
+	uint32_t weightBuffer)
+{
+	assert(mesh.vertexArray != 0);
+	assert(weightBuffer != 0);
+
+	glVertexArrayVertexBuffer(
+		mesh.vertexArray,
+		MATERIAL_WEIGHT_BUFFER_BINDING_INDEX,
+		weightBuffer,
+		0,
+		static_cast<GLsizei>(sizeof(glm::vec4)));
+
+	glEnableVertexArrayAttrib(
+		mesh.vertexArray,
+		MATERIAL_WEIGHT_ATTRIBUTE_LOCATION);
+
+	glVertexArrayAttribFormat(
+		mesh.vertexArray,
+		MATERIAL_WEIGHT_ATTRIBUTE_LOCATION,
+		4,
+		GL_FLOAT,
+		GL_FALSE,
+		0);
+
+	glVertexArrayAttribBinding(
+		mesh.vertexArray,
+		MATERIAL_WEIGHT_ATTRIBUTE_LOCATION,
+		MATERIAL_WEIGHT_BUFFER_BINDING_INDEX);
 }
 
 bool createColoredGpuMesh(
