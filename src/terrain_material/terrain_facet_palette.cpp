@@ -38,11 +38,11 @@ static constexpr uint32_t ROCK_WEIGHTS[ROCK_COLOR_COUNT] =
 
 static constexpr uint32_t GRASS_PALETTE[GRASS_COLOR_COUNT] =
 {
-	0x94BB5B, // -8 Hue
-	0x8DBD5F, // -4 Hue
-	0x86BE63, // Core
-	0x7FBF67, // +4 Hue
-	0x77C06C, // +8 Hue
+	0x95C074, // +6 Red
+	0x8EC074, // +3 Red
+	0x86C074, // Core
+	0x86C07C, // +3 Blue
+	0x86C083, // +6 Blue
 };
 
 /***********************************************************
@@ -51,11 +51,11 @@ static constexpr uint32_t GRASS_PALETTE[GRASS_COLOR_COUNT] =
 
 static constexpr uint32_t ROCK_PALETTE[ROCK_COLOR_COUNT] =
 {
-	0x727F8D, // -16 Hue
-	0x757F8E, // -8 Hue
+	0x817E8E, // +4 Red
+	0x7C7E8E, // -2 Red
 	0x777E8E, // Core
-	0x7A7D8E, // +8 Hue
-	0x7C7C8D, // +16 Hue
+	0x777E93, // +2 Blue
+	0x777E98, // +4 Blue
 };
 
 /***********************************************************

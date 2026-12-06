@@ -23,8 +23,9 @@
 
 #include <glad/glad.h>
 #include <glfw/glfw3.h>
-
+#include <glm/mat3x3.hpp>
 #include <glm/mat4x4.hpp>
+#include <glm/gtc/matrix_inverse.hpp>
 
 #include <imgui/imgui.h>
 #include <imgui/backends/imgui_impl_glfw.h>
@@ -429,10 +430,45 @@ static void renderApp(
 {
 	(void)interpolationAlpha;
 
-	const glm::mat4 viewProjection =
-		buildDevelopmentCameraViewProjectionMatrix(
+	//--------------------------------------------------
+	// Camera Matrices
+	//--------------------------------------------------
+
+	const glm::mat4 view =
+		buildDevelopmentCameraViewMatrix(
+			app.developmentCamera);
+
+	const glm::mat4 projection =
+		buildDevelopmentCameraProjectionMatrix(
 			app.developmentCamera,
 			frameRenderInfo.aspectRatio);
+
+	const glm::mat4 viewProjection =
+		projection * view;
+
+	//--------------------------------------------------
+	// Sky View Projection
+	//--------------------------------------------------
+
+	const glm::mat4 rotationOnlyView =
+		glm::mat4(
+			glm::mat3(view));
+
+	const glm::mat4 inverseSkyViewProjection =
+		glm::inverse(
+			projection * rotationOnlyView);
+
+	//--------------------------------------------------
+	// Render Sky
+	//--------------------------------------------------
+
+	renderSky(
+		app.renderer,
+		inverseSkyViewProjection);
+
+	//--------------------------------------------------
+	// Render Lab
+	//--------------------------------------------------
 
 	renderLab(
 		app.lab,

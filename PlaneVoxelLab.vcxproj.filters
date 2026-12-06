@@ -189,6 +189,12 @@
     <None Include="assets\shaders\heightmap_surface_normals.comp">
       <Filter>assets\shaders</Filter>
     </None>
+    <None Include="assets\shaders\sky.vert">
+      <Filter>assets\shaders</Filter>
+    </None>
+    <None Include="assets\shaders\sky.frag">
+      <Filter>assets\shaders</Filter>
+    </None>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="src\main.cpp">
@@ -377,6 +383,9 @@
     <ClCompile Include="src\terrain_material\terrain_facet_palette.cpp">
       <Filter>src\terrain_material</Filter>
     </ClCompile>
+    <ClCompile Include="src\renderer\sky_shader.cpp">
+      <Filter>src\renderer</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src\lab\active_experiment.h">
@@ -561,6 +570,9 @@
     </ClInclude>
     <ClInclude Include="src\terrain_material\terrain_facet_palette.h">
       <Filter>src\terrain_material</Filter>
+    </ClInclude>
+    <ClInclude Include="src\renderer\sky_shader.h">
+      <Filter>src\renderer</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

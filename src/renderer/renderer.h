@@ -10,6 +10,7 @@
 
 #include "renderer/gpu_mesh.h"
 #include "renderer/shader.h"
+#include "renderer/sky_shader.h"
 #include "renderer/surface_shader.h"
 #include "renderer/texture_2d.h"
 
@@ -55,6 +56,9 @@ struct Renderer
 	ColorShader colorShader = {};
 	StandardShader standardShader = {};
 	SurfaceShader surfaceShader = {};
+	SkyShader skyShader = {};
+
+	SkyRenderSettings skySettings = {};
 };
 
 /***********************************************************
@@ -99,3 +103,7 @@ void renderSurfaceMesh(
 	const Texture2D& texture,
 	const glm::mat4& model,
 	const glm::mat4& viewProjection);
+
+void renderSky(
+	const Renderer& renderer,
+	const glm::mat4& inverseSkyViewProjection);

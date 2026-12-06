@@ -71,6 +71,16 @@ bool initializeSurfaceShader(
 			shader.program,
 			"uLightDirection");
 
+	shader.ambientColorLocation =
+		getShaderUniformLocation(
+			shader.program,
+			"uAmbientColor");
+
+	shader.lightColorLocation =
+		getShaderUniformLocation(
+			shader.program,
+			"uLightColor");
+
 	shader.ambientStrengthLocation =
 		getShaderUniformLocation(
 			shader.program,
@@ -100,6 +110,8 @@ bool initializeSurfaceShader(
 		shader.viewProjectionLocation < 0 ||
 		shader.textureLocation < 0 ||
 		shader.lightDirectionLocation < 0 ||
+		shader.ambientColorLocation < 0 ||
+		shader.lightColorLocation < 0 ||
 		shader.ambientStrengthLocation < 0 ||
 		shader.diffuseStrengthLocation < 0 ||
 		shader.normalBlendLocation < 0 ||
@@ -173,6 +185,18 @@ void renderSurfaceMesh(
 		1,
 		glm::value_ptr(
 			renderSettings.lightDirection));
+
+	glUniform3fv(
+		shader.ambientColorLocation,
+		1,
+		glm::value_ptr(
+			renderSettings.ambientColor));
+
+	glUniform3fv(
+		shader.lightColorLocation,
+		1,
+		glm::value_ptr(
+			renderSettings.lightColor));
 
 	glUniform1f(
 		shader.ambientStrengthLocation,

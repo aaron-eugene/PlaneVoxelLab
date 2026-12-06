@@ -27,6 +27,8 @@ in vec2 tileUv;
 uniform sampler2D uTexture;
 
 uniform vec3 uLightDirection;
+uniform vec3 uAmbientColor;
+uniform vec3 uLightColor;
 uniform float uAmbientStrength;
 uniform float uDiffuseStrength;
 
@@ -76,12 +78,20 @@ void main()
             dot(normal, lightDirection),
             0.0);
 
-    float lighting =
-        clamp(
-            uAmbientStrength +
-            uDiffuseStrength * diffuse,
-            0.0,
-            1.0);
+vec3 ambientLighting =
+    uAmbientColor *
+    uAmbientStrength;
+
+vec3 directLighting =
+    uLightColor *
+    uDiffuseStrength *
+    diffuse;
+
+vec3 lighting =
+    clamp(
+        ambientLighting + directLighting,
+        vec3(0.0),
+        vec3(1.0));
 
     vec3 texelColor =
         texture(uTexture, tileUv).rgb;

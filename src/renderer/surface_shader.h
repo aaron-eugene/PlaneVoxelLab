@@ -31,7 +31,10 @@ struct SurfaceShader
 	int viewProjectionLocation = -1;
 
 	int textureLocation = -1;
+
 	int lightDirectionLocation = -1;
+	int ambientColorLocation = -1;
+	int lightColorLocation = -1;
 	int ambientStrengthLocation = -1;
 	int diffuseStrengthLocation = -1;
 

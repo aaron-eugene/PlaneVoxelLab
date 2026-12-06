@@ -232,6 +232,7 @@ bool initializeRenderer(Renderer& renderer)
 	assert(renderer.colorShader.program.handle == 0);
 	assert(renderer.standardShader.program.handle == 0);
 	assert(renderer.surfaceShader.program.handle == 0);
+	assert(renderer.skyShader.program.handle == 0);
 
 	glEnable(GL_DEPTH_TEST);
 	glEnable(GL_BLEND);
@@ -261,11 +262,21 @@ bool initializeRenderer(Renderer& renderer)
 		return false;
 	}
 
+	if (!initializeSkyShader(
+		renderer.skyShader))
+	{
+		shutdownRenderer(renderer);
+		return false;
+	}
+
 	return true;
 }
 
 void shutdownRenderer(Renderer& renderer)
 {
+	shutdownSkyShader(
+		renderer.skyShader);
+	
 	shutdownSurfaceShader(
 		renderer.surfaceShader);
 
@@ -460,4 +471,14 @@ void renderSurfaceMesh(
 		texture,
 		model,
 		viewProjection);
+}
+
+void renderSky(
+	const Renderer& renderer,
+	const glm::mat4& inverseSkyViewProjection)
+{
+	renderSky(
+		renderer.skyShader,
+		renderer.skySettings,
+		inverseSkyViewProjection);
 }

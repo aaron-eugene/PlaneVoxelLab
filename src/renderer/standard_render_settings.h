@@ -39,6 +39,16 @@ struct StandardRenderSettings
 			-0.863868f,
 			-0.302354f);
 
+	// RGB colors of ambient and directional illumination.
+	glm::vec3 ambientColor =
+		glm::vec3(1.0f);
+
+	glm::vec3 lightColor =
+		glm::vec3(
+			1.0f,
+			0.953f,
+			0.875f);
+
 	float ambientStrength = 0.3f;
 	float diffuseStrength = 0.7f;
 };

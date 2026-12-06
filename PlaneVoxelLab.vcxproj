@@ -141,6 +141,8 @@
     <None Include="assets\shaders\math\noise_coordinates.glsl" />
     <None Include="assets\shaders\math\value_noise.glsl" />
     <None Include="assets\shaders\math\wide_integer.glsl" />
+    <None Include="assets\shaders\sky.frag" />
+    <None Include="assets\shaders\sky.vert" />
     <None Include="assets\shaders\spatial\world_metric_coordinate.glsl" />
     <None Include="assets\shaders\spatial\world_position.glsl" />
     <None Include="assets\shaders\standard.frag" />
@@ -204,6 +206,7 @@
     <ClCompile Include="src\renderer\image_data.cpp" />
     <ClCompile Include="src\renderer\renderer.cpp" />
     <ClCompile Include="src\renderer\shader.cpp" />
+    <ClCompile Include="src\renderer\sky_shader.cpp" />
     <ClCompile Include="src\renderer\surface_shader.cpp" />
     <ClCompile Include="src\renderer\texture_2d.cpp" />
     <ClCompile Include="src\spatial\spatial_coordinates.cpp" />
@@ -264,6 +267,7 @@
     <ClInclude Include="src\renderer\renderer.h" />
     <ClInclude Include="src\renderer\render_vertex.h" />
     <ClInclude Include="src\renderer\shader.h" />
+    <ClInclude Include="src\renderer\sky_shader.h" />
     <ClInclude Include="src\renderer\standard_render_settings.h" />
     <ClInclude Include="src\renderer\surface_shader.h" />
     <ClInclude Include="src\renderer\texture_2d.h" />
