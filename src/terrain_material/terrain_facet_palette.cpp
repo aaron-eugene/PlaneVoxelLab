@@ -21,6 +21,8 @@
 
 static constexpr uint32_t GRASS_COLOR_COUNT = 5;
 static constexpr uint32_t ROCK_COLOR_COUNT = 5;
+static constexpr uint32_t SAND_COLOR_COUNT = 5;
+static constexpr uint32_t SNOW_COLOR_COUNT = 5;
 
 static constexpr uint32_t GRASS_WEIGHTS[GRASS_COLOR_COUNT] =
 {
@@ -28,6 +30,16 @@ static constexpr uint32_t GRASS_WEIGHTS[GRASS_COLOR_COUNT] =
 };
 
 static constexpr uint32_t ROCK_WEIGHTS[ROCK_COLOR_COUNT] =
+{
+	25, 45, 60, 45, 25
+};
+
+static constexpr uint32_t SAND_WEIGHTS[SAND_COLOR_COUNT] =
+{
+	25, 45, 60, 45, 25
+};
+
+static constexpr uint32_t SNOW_WEIGHTS[SNOW_COLOR_COUNT] =
 {
 	25, 45, 60, 45, 25
 };
@@ -56,6 +68,32 @@ static constexpr uint32_t ROCK_PALETTE[ROCK_COLOR_COUNT] =
 	0x777E8E, // Core
 	0x777E93, // +2 Blue
 	0x777E98, // +4 Blue
+};
+
+/***********************************************************
+* Sand Facet Palette
+************************************************************/
+
+static constexpr uint32_t SAND_PALETTE[SAND_COLOR_COUNT] =
+{
+	0xDDB575, // Warm
+	0xD9B575, // Slight warm
+	0xD5B575, // Core
+	0xD5B57B, // Slight cool
+	0xD5B582, // Cool
+};
+
+/***********************************************************
+* Snow Facet Palette
+************************************************************/
+
+static constexpr uint32_t SNOW_PALETTE[SNOW_COLOR_COUNT] =
+{
+	0xEBE9E6, // Warm
+	0xE8E9E6, // Slight warm
+	0xE5E9E6, // Core
+	0xE5E9EC, // Slight cool
+	0xE5E9F2, // Cool
 };
 
 /***********************************************************
@@ -139,6 +177,7 @@ glm::vec3 selectTerrainFacetColor(
 {
 	(void)normal;
 
+
 	switch (material)
 	{
 	case TerrainTile::Grass:
@@ -152,6 +191,17 @@ glm::vec3 selectTerrainFacetColor(
 			GRASS_PALETTE[colorIndex]);
 	}
 
+	case TerrainTile::Sand:
+	{
+		const uint32_t colorIndex =
+			selectWeightedColorIndex(
+				SAND_WEIGHTS,
+				SAND_COLOR_COUNT);
+
+		return unpackRgbColor(
+			SAND_PALETTE[colorIndex]);
+	}
+
 	case TerrainTile::Rock:
 	{
 		const uint32_t colorIndex =
@@ -163,7 +213,19 @@ glm::vec3 selectTerrainFacetColor(
 			ROCK_PALETTE[colorIndex]);
 	}
 
+	case TerrainTile::Snow:
+	{
+		const uint32_t colorIndex =
+			selectWeightedColorIndex(
+				SNOW_WEIGHTS,
+				SNOW_COLOR_COUNT);
+
+		return unpackRgbColor(
+			SNOW_PALETTE[colorIndex]);
+	}
+
 	default:
+		assert(false && "Unsupported terrain material");
 		return glm::vec3(1.0f);
 	}
 }

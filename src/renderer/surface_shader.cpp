@@ -12,6 +12,7 @@
 #include "renderer/gpu_mesh.h"
 #include "renderer/standard_render_settings.h"
 #include "renderer/texture_2d.h"
+#include "spatial/spatial_constants.h"
 
 #include <glad/glad.h>
 
@@ -106,6 +107,21 @@ bool initializeSurfaceShader(
 			shader.program,
 			"uVisualizeDebugColors");
 
+	shader.voxelSizeLocation =
+		getShaderUniformLocation(
+			shader.program,
+			"uVoxelSizeMeters");
+
+	shader.voxelBevelWidthLocation =
+		getShaderUniformLocation(
+			shader.program,
+			"uVoxelBevelWidth");
+
+	shader.voxelBevelStrengthLocation =
+		getShaderUniformLocation(
+			shader.program,
+			"uVoxelBevelStrength");
+	
 	if (shader.modelLocation < 0 ||
 		shader.viewProjectionLocation < 0 ||
 		shader.textureLocation < 0 ||
@@ -116,14 +132,17 @@ bool initializeSurfaceShader(
 		shader.diffuseStrengthLocation < 0 ||
 		shader.normalBlendLocation < 0 ||
 		shader.visualizeNormalsLocation < 0 ||
-		shader.visualizeDebugColorsLocation < 0)
+		shader.visualizeDebugColorsLocation < 0 ||
+		shader.voxelSizeLocation < 0 ||
+		shader.voxelBevelWidthLocation < 0 ||
+		shader.voxelBevelStrengthLocation < 0)
 	{
 		shutdownSurfaceShader(
 			shader);
 
 		return false;
 	}
-
+	
 	return true;
 }
 
@@ -162,6 +181,12 @@ void renderSurfaceMesh(
 
 	assert(surfaceSettings.normalBlend >= 0.0f);
 	assert(surfaceSettings.normalBlend <= 1.0f);
+
+	assert(surfaceSettings.voxelBevelWidth > 0.0f);
+	assert(surfaceSettings.voxelBevelWidth <= 0.5f);
+
+	assert(surfaceSettings.voxelBevelStrength >= 0.0f);
+	assert(surfaceSettings.voxelBevelStrength <= 1.0f);
 
 	constexpr GLuint textureUnit = 0;
 
@@ -217,6 +242,18 @@ void renderSurfaceMesh(
 	glUniform1i(
 		shader.visualizeDebugColorsLocation,
 		surfaceSettings.visualizeDebugColors ? 1 : 0);
+
+	glUniform1f(
+		shader.voxelBevelWidthLocation,
+		surfaceSettings.voxelBevelWidth);
+
+	glUniform1f(
+		shader.voxelBevelStrengthLocation,
+		surfaceSettings.voxelBevelStrength);
+
+	glUniform1f(
+		shader.voxelSizeLocation,
+		VOXEL_SIZE_METERS);
 
 	glBindTextureUnit(
 		textureUnit,

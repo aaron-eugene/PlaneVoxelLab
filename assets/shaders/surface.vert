@@ -34,6 +34,7 @@ flat out vec3 flatNormal;
 out vec3 smoothNormal;
 out vec3 vertexColor;
 out vec2 tileUv;
+out vec3 voxelGridPosition;
 
 /***********************************************************
 * Vertex Shader
@@ -51,6 +52,8 @@ void main()
 
     vertexColor = inColor;
     tileUv = inTileUv;
+
+    voxelGridPosition = inPosition;
 
     gl_Position =
         uViewProjection *

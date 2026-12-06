@@ -41,6 +41,10 @@ struct SurfaceShader
 	int normalBlendLocation = -1;
 	int visualizeNormalsLocation = -1;
 	int visualizeDebugColorsLocation = -1;
+
+	int voxelSizeLocation = -1;
+	int voxelBevelWidthLocation = -1;
+	int voxelBevelStrengthLocation = -1;
 };
 
 struct SurfaceRenderSettings
@@ -48,6 +52,12 @@ struct SurfaceRenderSettings
 	float normalBlend = 0.0f;
 	bool visualizeNormals = false;
 	bool visualizeDebugColors = false;
+
+	// Width as a fraction of voxel size.
+	float voxelBevelWidth = 0.05f;
+
+	// Maximum darkening strength.
+	float voxelBevelStrength = 0.15f;
 };
 
 /***********************************************************
