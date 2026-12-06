@@ -374,6 +374,9 @@
     <ClCompile Include="src\experiments\fragment_cleanup\fragment_cleanup_world_keys.cpp">
       <Filter>src\experiments\fragment_cleanup</Filter>
     </ClCompile>
+    <ClCompile Include="src\terrain_material\terrain_facet_palette.cpp">
+      <Filter>src\terrain_material</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src\lab\active_experiment.h">
@@ -555,6 +558,9 @@
     </ClInclude>
     <ClInclude Include="src\experiments\fragment_cleanup\fragment_cleanup_world_keys.h">
       <Filter>src\experiments\fragment_cleanup</Filter>
+    </ClInclude>
+    <ClInclude Include="src\terrain_material\terrain_facet_palette.h">
+      <Filter>src\terrain_material</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

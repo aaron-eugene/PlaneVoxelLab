@@ -18,6 +18,7 @@
 #include "geometry/voxel_topology.h"
 #include "spatial/spatial_constants.h"
 #include "spatial/spatial_coordinates.h"
+#include "terrain_material/terrain_facet_palette.h"
 #include "terrain_material/terrain_material_placement.h"
 #include "terrain_render/terrain_tile_atlas.h"
 
@@ -255,8 +256,6 @@ static bool appendOrientedTriangle(
 		static_cast<uint32_t>(
 			mesh.vertices.size());
 
-	const glm::vec3 color = glm::vec3(1.0f);
-
 	const glm::vec3 triangleCentroid =
 		(pointA + finalPointB + finalPointC) / 3.0f;
 
@@ -264,6 +263,11 @@ static bool appendOrientedTriangle(
 		classifyTerrainMaterial(
 			chunkCoord,
 			triangleCentroid,
+			normal);
+
+	const glm::vec3 color =
+		selectTerrainFacetColor(
+			material,
 			normal);
 
 	const glm::vec2 uvA =

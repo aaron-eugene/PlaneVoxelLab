@@ -443,13 +443,6 @@ bool rebuildFragmentCleanupExperiment(
 		experiment);
 #endif
 
-#ifndef NDEBUG
-	updateFragmentCleanupMaterialDebug(
-		experiment);
-
-	experiment.debug.requests = {};
-#endif
-
 	//--------------------------------------------------
 	// Upload GPU Meshes and Generate Surface Normals
 	//--------------------------------------------------
@@ -499,6 +492,17 @@ bool rebuildFragmentCleanupExperiment(
 			}
 		}
 	}
+
+	//--------------------------------------------------
+	// Apply Debug Visualization
+	//--------------------------------------------------
+
+#ifndef NDEBUG
+	updateFragmentCleanupMaterialDebug(
+		experiment);
+
+	experiment.debug.requests = {};
+#endif
 
 	//--------------------------------------------------
 	// Update Debug Statistics
