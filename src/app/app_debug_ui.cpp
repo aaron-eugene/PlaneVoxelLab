@@ -9,6 +9,7 @@
 
 #include "app/app_debug_ui.h"
 
+#include "camera/camera_math.h"
 #include "camera/dev_camera.h"
 #include "lab/lab.h"
 #include "spatial/spatial_coordinates.h"
@@ -22,6 +23,66 @@
 
 static constexpr float DEBUG_WINDOW_MARGIN_X = 20.0f;
 static constexpr float DEBUG_WINDOW_MARGIN_Y = 20.0f;
+
+/***********************************************************
+* Camera Heading Helpers
+************************************************************/
+
+static void renderCameraHeading(
+	const DevelopmentCamera& camera)
+{
+	const glm::vec3 forward =
+		calculateCameraForward(
+			camera.yawRadians,
+			camera.pitchRadians);
+
+	// Heading measured clockwise from +Z toward +X.
+	float headingDegrees =
+		glm::degrees(
+			std::atan2(
+				forward.x,
+				forward.z));
+
+	if (headingDegrees < 0.0f)
+	{
+		headingDegrees += 360.0f;
+	}
+
+	static constexpr const char* DIRECTIONS[8] =
+	{
+		"+Z",
+		"+X / +Z",
+		"+X",
+		"+X / -Z",
+		"-Z",
+		"-X / -Z",
+		"-X",
+		"-X / +Z"
+	};
+
+	const int directionIndex =
+		static_cast<int>(
+			(headingDegrees + 22.5f) / 45.0f) % 8;
+
+	ImGui::Text(
+		"Facing: %s",
+		DIRECTIONS[directionIndex]);
+
+	ImGui::Text(
+		"Heading: %.1f deg",
+		headingDegrees);
+
+	const float pitchDegrees =
+		glm::degrees(
+			camera.pitchRadians);
+
+	ImGui::Text(
+		"Pitch: %+.1f deg (%s)",
+		pitchDegrees,
+		pitchDegrees > 0.0f ? "Up" :
+		pitchDegrees < 0.0f ? "Down" :
+		"Level");
+}
 
 /***********************************************************
 * General Debug Window Helpers
@@ -75,6 +136,8 @@ static void renderApplicationDebugInfo(
 		cameraY.fractionalMeter,
 		static_cast<long long>(cameraZ.wholeMeters),
 		cameraZ.fractionalMeter);
+
+	renderCameraHeading(camera);
 
 	ImGui::Separator();
 }

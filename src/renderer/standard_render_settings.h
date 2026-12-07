@@ -28,6 +28,9 @@ enum class StandardShadingMode
 
 struct StandardRenderSettings
 {
+	glm::vec3 viewForward =
+		glm::vec3(0.0f, 0.0f, -1.0f);
+	
 	StandardShadingMode shadingMode =
 		StandardShadingMode::TexturedLit;
 

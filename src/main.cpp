@@ -17,6 +17,7 @@
 
 #include "app/app_debug_ui.h"
 #include "camera/dev_camera.h"
+#include "camera/camera_math.h"
 #include "input/input.h"
 #include "lab/lab.h"
 #include "renderer/renderer.h"
@@ -465,6 +466,15 @@ static void renderApp(
 	renderSky(
 		app.renderer,
 		inverseSkyViewProjection);
+
+	//--------------------------------------------------
+	// Update Camera-Dependent Render Settings
+	//--------------------------------------------------
+
+	app.lab.standardRenderSettings.viewForward =
+		calculateCameraForward(
+			app.developmentCamera.yawRadians,
+			app.developmentCamera.pitchRadians);
 
 	//--------------------------------------------------
 	// Render Lab

@@ -45,6 +45,8 @@ struct SurfaceShader
 	int voxelSizeLocation = -1;
 	int voxelBevelWidthLocation = -1;
 	int voxelBevelStrengthLocation = -1;
+
+	int viewForwardLocation = -1;
 };
 
 struct SurfaceRenderSettings

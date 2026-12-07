@@ -16,6 +16,7 @@
 
 #include <glad/glad.h>
 
+#include <glm/geometric.hpp>
 #include <glm/ext/matrix_float4x4.hpp>
 #include <glm/gtc/type_ptr.hpp>
 
@@ -121,6 +122,11 @@ bool initializeSurfaceShader(
 		getShaderUniformLocation(
 			shader.program,
 			"uVoxelBevelStrength");
+
+	shader.viewForwardLocation =
+		getShaderUniformLocation(
+			shader.program,
+			"uViewForward");
 	
 	if (shader.modelLocation < 0 ||
 		shader.viewProjectionLocation < 0 ||
@@ -135,7 +141,8 @@ bool initializeSurfaceShader(
 		shader.visualizeDebugColorsLocation < 0 ||
 		shader.voxelSizeLocation < 0 ||
 		shader.voxelBevelWidthLocation < 0 ||
-		shader.voxelBevelStrengthLocation < 0)
+		shader.voxelBevelStrengthLocation < 0 ||
+		shader.viewForwardLocation < 0)
 	{
 		shutdownSurfaceShader(
 			shader);
@@ -188,6 +195,11 @@ void renderSurfaceMesh(
 	assert(surfaceSettings.voxelBevelStrength >= 0.0f);
 	assert(surfaceSettings.voxelBevelStrength <= 1.0f);
 
+	assert(
+		glm::dot(
+			renderSettings.viewForward,
+			renderSettings.viewForward) > 0.000001f);
+
 	constexpr GLuint textureUnit = 0;
 
 	glUseProgram(
@@ -210,6 +222,12 @@ void renderSurfaceMesh(
 		1,
 		glm::value_ptr(
 			renderSettings.lightDirection));
+	
+	glUniform3fv(
+		shader.viewForwardLocation,
+		1,
+		glm::value_ptr(
+			renderSettings.viewForward));
 
 	glUniform3fv(
 		shader.ambientColorLocation,
