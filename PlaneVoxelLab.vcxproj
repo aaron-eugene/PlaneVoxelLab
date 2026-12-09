@@ -156,6 +156,8 @@
     <None Include="assets\shaders\tests\value_noise_test.comp" />
     <None Include="assets\shaders\tests\wide_integer_test.comp" />
     <None Include="assets\shaders\tests\world_metric_coordinate_test.comp" />
+    <None Include="assets\shaders\voxel_highlight.frag" />
+    <None Include="assets\shaders\voxel_highlight.vert" />
     <None Include="docs\code_conventions.md" />
     <None Include="docs\module_contracts.md" />
     <None Include="docs\todo.md" />
@@ -197,6 +199,8 @@
     <ClCompile Include="src\lab\active_experiment.cpp" />
     <ClCompile Include="src\lab\lab.cpp" />
     <ClCompile Include="src\lab_debug\chunk_wireframes.cpp" />
+    <ClCompile Include="src\lab_debug\voxel_highlight.cpp" />
+    <ClCompile Include="src\lab_debug\voxel_selection.cpp" />
     <ClCompile Include="src\lab_world\lab_world.cpp" />
     <ClCompile Include="src\main.cpp" />
     <ClCompile Include="src\math\noise.cpp" />
@@ -210,6 +214,7 @@
     <ClCompile Include="src\renderer\surface_shader.cpp" />
     <ClCompile Include="src\renderer\texture_2d.cpp" />
     <ClCompile Include="src\spatial\spatial_coordinates.cpp" />
+    <ClCompile Include="src\spatial\voxel_raycast.cpp" />
     <ClCompile Include="src\surface_discovery\surface_discovery.cpp" />
     <ClCompile Include="src\surface_map\surface_map.cpp" />
     <ClCompile Include="src\surface_ref\marching_tetrahedra\tetrahedra_builder.cpp" />
@@ -256,6 +261,8 @@
     <ClInclude Include="src\lab\lab.h" />
     <ClInclude Include="src\lab_debug\chunk_wireframes.h" />
     <ClInclude Include="src\lab_debug\timing.h" />
+    <ClInclude Include="src\lab_debug\voxel_highlight.h" />
+    <ClInclude Include="src\lab_debug\voxel_selection.h" />
     <ClInclude Include="src\lab_world\lab_world.h" />
     <ClInclude Include="src\lab_world\lab_world_constants.h" />
     <ClInclude Include="src\math\math_utils.h" />
@@ -273,6 +280,7 @@
     <ClInclude Include="src\renderer\texture_2d.h" />
     <ClInclude Include="src\spatial\spatial_constants.h" />
     <ClInclude Include="src\spatial\spatial_coordinates.h" />
+    <ClInclude Include="src\spatial\voxel_raycast.h" />
     <ClInclude Include="src\surface_discovery\surface_discovery.h" />
     <ClInclude Include="src\surface_map\surface_map.h" />
     <ClInclude Include="src\surface_ref\marching_tetrahedra\tetrahedra_builder.h" />

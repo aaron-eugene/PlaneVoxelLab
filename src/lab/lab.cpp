@@ -11,6 +11,8 @@
 #include "input/input.h"
 #include "lab/active_experiment.h"
 #include "lab_debug/chunk_wireframes.h"
+#include "lab_debug/voxel_highlight.h"
+#include "lab_debug/voxel_selection.h"
 #include "lab_world/lab_world.h"
 #include "renderer/renderer.h"
 #include "surface_map/surface_map.h"
@@ -51,6 +53,13 @@ bool initializeLab(
 		shutdownLab(lab);
 		return false;
 	}
+
+	if (!initializeVoxelHighlight(
+		lab.voxelHighlight))
+	{
+		shutdownLab(lab);
+		return false;
+	}
 	
 	if (!initializeActiveExperiment(
 		lab.activeExperiment,
@@ -76,6 +85,7 @@ void shutdownLab(
 {
 	destroyTerrainRenderResources(lab.terrainRenderResources);
 	shutdownActiveExperiment(lab.activeExperiment);
+	shutdownVoxelHighlight(lab.voxelHighlight);
 	shutdownChunkWireframes(lab.chunkWireframes);
 	shutdownSurfaceRef(lab.surfaceRef);
 	shutdownLabWorld(lab.world);
@@ -204,7 +214,8 @@ void renderLab(
 	const Lab& lab,
 	const Renderer& renderer,
 	const ChunkCoord& renderOriginChunk,
-	const glm::mat4& viewProjection)
+	const glm::mat4& viewProjection,
+	float timeSeconds)
 {
 	if (lab.showSurfaceReference)
 	{
@@ -233,6 +244,17 @@ void renderLab(
 			renderer,
 			renderOriginChunk,
 			viewProjection);
+	}
+
+	if (lab.voxelSelection.showHighlight)
+	{
+		renderVoxelHighlight(
+			lab.voxelHighlight,
+			renderer,
+			lab.voxelSelection.target,
+			renderOriginChunk,
+			viewProjection,
+			timeSeconds);
 	}
 }
 
@@ -313,6 +335,51 @@ static void renderLabComponentToggles(
 	ImGui::Checkbox(
 		"Chunk Wireframes",
 		&lab.showChunkWireframes);
+}
+
+static void renderVoxelSelectionDebugUi(
+	VoxelSelection& selection)
+{
+	ImGui::SeparatorText(
+		"Voxel Target");
+
+	ImGui::Checkbox(
+		"Show Voxel Highlight",
+		&selection.showHighlight);
+
+	ImGui::SliderFloat(
+		"Selection Range",
+		&selection.maxDistanceMeters,
+		1.0f,
+		128.0f,
+		"%.0f m");
+
+	const VoxelRaycastHit& target =
+		selection.target;
+
+	if (!target.hit)
+	{
+		ImGui::TextDisabled(
+			"No surface voxel targeted");
+
+		return;
+	}
+
+	ImGui::Text(
+		"Chunk: %d, %d, %d",
+		target.chunk.x,
+		target.chunk.y,
+		target.chunk.z);
+
+	ImGui::Text(
+		"Voxel: %u, %u, %u",
+		target.voxel.x,
+		target.voxel.y,
+		target.voxel.z);
+
+	ImGui::Text(
+		"Distance: %.2f m",
+		target.distanceMeters);
 }
 
 /***********************************************************
@@ -459,6 +526,13 @@ void renderLabDebugUiContent(
 
 	renderSurfaceReferenceStatistics(
 		lab.surfaceRef);
+
+	//--------------------------------------------------
+	// Voxel Selection
+	//--------------------------------------------------
+
+	renderVoxelSelectionDebugUi(
+		lab.voxelSelection);
 }
 
 void renderLabExperimentDebugUiContent(

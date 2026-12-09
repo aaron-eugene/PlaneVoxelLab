@@ -14,6 +14,8 @@
 
 #include "lab/active_experiment.h"
 #include "lab_debug/chunk_wireframes.h"
+#include "lab_debug/voxel_highlight.h"
+#include "lab_debug/voxel_selection.h"
 #include "lab_world/lab_world.h"
 #include "renderer/standard_render_settings.h"
 #include "surface_ref/surface_ref.h"
@@ -42,10 +44,15 @@ struct LabRequests
 struct Lab
 {
 	LabWorld world = {};
+
 	TerrainEdits terrainEdits = {};
 
 	SurfaceRef surfaceRef = {};
+
 	ChunkWireframes chunkWireframes = {};
+	VoxelSelection voxelSelection = {};
+	VoxelHighlight voxelHighlight = {};
+
 	ActiveExperiment activeExperiment = {};
 
 	StandardRenderSettings standardRenderSettings = {};
@@ -83,7 +90,8 @@ void renderLab(
 	const Lab& lab,
 	const Renderer& renderer,
 	const ChunkCoord& renderOriginChunk,
-	const glm::mat4& viewProjection);
+	const glm::mat4& viewProjection,
+	float timeSeconds);
 
 /***********************************************************
 * Debug UI

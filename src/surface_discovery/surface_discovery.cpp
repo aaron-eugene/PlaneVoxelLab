@@ -327,25 +327,39 @@ void discoverChunkSurfaceVoxels(
 {
 	surfaceVoxels.clear();
 
-	for (uint32_t voxelIndex = 0;
-		voxelIndex < CHUNK_VOXEL_COUNT;
-		++voxelIndex)
+	for (uint32_t voxelZ = 0;
+		voxelZ < CHUNK_SIZE;
+		++voxelZ)
 	{
-		const VoxelCoord voxelCoord =
-			getVoxelCoordFromIndex(voxelIndex);
-
-		if (!doesVoxelContainSurfaceCrossing(
-			chunk,
-			voxelCoord))
+		for (uint32_t voxelX = 0;
+			voxelX < CHUNK_SIZE;
+			++voxelX)
 		{
-			continue;
+			for (uint32_t voxelY = 0;
+				voxelY < CHUNK_SIZE;
+				++voxelY)
+			{
+				const VoxelCoord voxelCoord =
+				{
+					voxelX,
+					voxelY,
+					voxelZ
+				};
+
+				if (!doesVoxelContainSurfaceCrossing(
+					chunk,
+					voxelCoord))
+				{
+					continue;
+				}
+
+				SurfaceVoxel surfaceVoxel = {};
+				surfaceVoxel.coord = voxelCoord;
+
+				surfaceVoxels.push_back(
+					surfaceVoxel);
+			}
 		}
-
-		SurfaceVoxel surfaceVoxel = {};
-		surfaceVoxel.coord = voxelCoord;
-
-		surfaceVoxels.push_back(
-			surfaceVoxel);
 	}
 }
 

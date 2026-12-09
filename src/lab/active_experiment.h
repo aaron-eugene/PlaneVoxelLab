@@ -29,6 +29,7 @@ struct StandardRenderSettings;
 #define LAB_EXPERIMENT_XZ_COLUMNAR 1	
 #define LAB_EXPERIMENT_FRAGMENT_CLEANUP 2
 
+//#define LAB_ACTIVE_EXPERIMENT LAB_EXPERIMENT_XZ_COLUMNAR
 #define LAB_ACTIVE_EXPERIMENT LAB_EXPERIMENT_FRAGMENT_CLEANUP
 
 /***********************************************************

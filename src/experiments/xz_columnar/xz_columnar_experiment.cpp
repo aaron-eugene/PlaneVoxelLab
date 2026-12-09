@@ -14,6 +14,7 @@
 #include "renderer/renderer.h"
 #include "renderer/standard_render_settings.h"
 #include "spatial/spatial_coordinates.h"
+#include "terrain_edit/terrain_edit.h"
 #include "terrain_render/terrain_render_resources.h"
 
 #include <glm/ext/matrix_transform.hpp>
@@ -205,7 +206,8 @@ static void updateXZColumnarDebugStats(
 
 bool initializeXZColumnarExperiment(
 	XZColumnarExperiment& experiment,
-	const LabWorld& world)
+	const LabWorld& world,
+	const TerrainEdits& edits)
 {
 	assert(experiment.meshes.empty());
 
@@ -219,7 +221,8 @@ bool initializeXZColumnarExperiment(
 
 	return rebuildXZColumnarExperiment(
 		experiment,
-		world);
+		world,
+		edits);
 }
 
 static void destroyXZColumnarExperimentMeshes(
@@ -246,8 +249,11 @@ void shutdownXZColumnarExperiment(
 
 bool rebuildXZColumnarExperiment(
 	XZColumnarExperiment& experiment,
-	const LabWorld& world)
+	const LabWorld& world,
+	const TerrainEdits& edits)
 {
+	(void)edits;
+	
 	destroyXZColumnarExperimentMeshes(
 		experiment);
 

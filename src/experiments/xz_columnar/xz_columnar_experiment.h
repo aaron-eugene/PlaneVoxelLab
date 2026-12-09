@@ -22,6 +22,7 @@
 struct LabWorld;
 struct Renderer;
 struct StandardRenderSettings;
+struct TerrainEdits;
 struct TerrainRenderResources;
 
 /***********************************************************
@@ -83,14 +84,16 @@ struct XZColumnarExperiment
 
 bool initializeXZColumnarExperiment(
 	XZColumnarExperiment& experiment,
-	const LabWorld& world);
+	const LabWorld& world,
+	const TerrainEdits& edits);
 
 void shutdownXZColumnarExperiment(
 	XZColumnarExperiment& experiment);
 
 bool rebuildXZColumnarExperiment(
 	XZColumnarExperiment& experiment,
-	const LabWorld& world);
+	const LabWorld& world,
+	const TerrainEdits& edits);
 
 /***********************************************************
 * XZ Columnar Experiment Rendering

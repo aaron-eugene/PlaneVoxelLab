@@ -69,6 +69,82 @@ static bool isDiscoveredSurfaceChunkBefore(
 	return chunkA.chunkIndex < chunkB.chunkIndex;
 }
 
+static bool isSurfaceVoxelBefore(
+	const SurfaceVoxel& voxelA,
+	const SurfaceVoxel& voxelB)
+{
+	if (voxelA.coord.z != voxelB.coord.z)
+	{
+		return voxelA.coord.z < voxelB.coord.z;
+	}
+
+	if (voxelA.coord.x != voxelB.coord.x)
+	{
+		return voxelA.coord.x < voxelB.coord.x;
+	}
+
+	return voxelA.coord.y < voxelB.coord.y;
+}
+
+/***********************************************************
+* Surface Map Lookup
+************************************************************/
+
+const DiscoveredSurfaceChunk* findSurfaceChunk(
+	const SurfaceMap& surfaceMap,
+	const ChunkCoord& coord)
+{
+	const auto it = std::lower_bound(
+		surfaceMap.chunks.begin(),
+		surfaceMap.chunks.end(),
+		coord,
+		[](const DiscoveredSurfaceChunk& chunk,
+			const ChunkCoord& coord)
+		{
+			return isChunkCoordBeforeInSurfaceMapOrder(
+				chunk.coord,
+				coord);
+		});
+
+	if (it == surfaceMap.chunks.end())
+	{
+		return nullptr;
+	}
+
+	if (it->coord.x != coord.x ||
+		it->coord.y != coord.y ||
+		it->coord.z != coord.z)
+	{
+		return nullptr;
+	}
+
+	return &(*it);
+}
+
+bool containsSurfaceVoxel(
+	const SurfaceMap& surfaceMap,
+	const ChunkCoord& chunkCoord,
+	const VoxelCoord& voxelCoord)
+{
+	const DiscoveredSurfaceChunk* chunk =
+		findSurfaceChunk(
+			surfaceMap,
+			chunkCoord);
+
+	if (chunk == nullptr)
+	{
+		return false;
+	}
+
+	const SurfaceVoxel target = { voxelCoord };
+
+	return std::binary_search(
+		chunk->voxels.begin(),
+		chunk->voxels.end(),
+		target,
+		isSurfaceVoxelBefore);
+}
+
 /***********************************************************
 * Surface Map Lifecycle
 ************************************************************/

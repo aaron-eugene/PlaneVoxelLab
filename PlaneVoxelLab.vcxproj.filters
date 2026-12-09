@@ -195,6 +195,12 @@
     <None Include="assets\shaders\sky.frag">
       <Filter>assets\shaders</Filter>
     </None>
+    <None Include="assets\shaders\voxel_highlight.vert">
+      <Filter>assets\shaders</Filter>
+    </None>
+    <None Include="assets\shaders\voxel_highlight.frag">
+      <Filter>assets\shaders</Filter>
+    </None>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="src\main.cpp">
@@ -386,6 +392,15 @@
     <ClCompile Include="src\renderer\sky_shader.cpp">
       <Filter>src\renderer</Filter>
     </ClCompile>
+    <ClCompile Include="src\spatial\voxel_raycast.cpp">
+      <Filter>src\spatial</Filter>
+    </ClCompile>
+    <ClCompile Include="src\lab_debug\voxel_selection.cpp">
+      <Filter>src\lab_debug</Filter>
+    </ClCompile>
+    <ClCompile Include="src\lab_debug\voxel_highlight.cpp">
+      <Filter>src\lab_debug</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src\lab\active_experiment.h">
@@ -573,6 +588,15 @@
     </ClInclude>
     <ClInclude Include="src\renderer\sky_shader.h">
       <Filter>src\renderer</Filter>
+    </ClInclude>
+    <ClInclude Include="src\spatial\voxel_raycast.h">
+      <Filter>src\spatial</Filter>
+    </ClInclude>
+    <ClInclude Include="src\lab_debug\voxel_selection.h">
+      <Filter>src\lab_debug</Filter>
+    </ClInclude>
+    <ClInclude Include="src\lab_debug\voxel_highlight.h">
+      <Filter>src\lab_debug</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

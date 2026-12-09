@@ -401,6 +401,10 @@ static bool updateFrame(
 			deltaTime);
 	}
 
+	//--------------------------------------------------
+	// Lab Update
+	//--------------------------------------------------
+
 	if (!updateLab(
 		app.lab,
 		app.input,
@@ -408,6 +412,21 @@ static bool updateFrame(
 	{
 		return false;
 	}
+
+	//--------------------------------------------------
+	// Voxel Targeting
+	//--------------------------------------------------
+
+	const glm::vec3 cameraForward =
+		calculateCameraForward(
+			app.developmentCamera.yawRadians,
+			app.developmentCamera.pitchRadians);
+
+	updateLabVoxelSelection(
+		app.lab.voxelSelection,
+		app.lab.world.surfaceMap,
+		app.developmentCamera.position,
+		cameraForward);
 
 	return true;
 }
@@ -427,7 +446,8 @@ static void updateSimulation(ApplicationState& app, float fixedDeltaTime)
 static void renderApp(
 	ApplicationState& app,
 	float interpolationAlpha,
-	const FrameRenderInfo& frameRenderInfo)
+	const FrameRenderInfo& frameRenderInfo,
+	float timeSeconds)
 {
 	(void)interpolationAlpha;
 
@@ -484,7 +504,8 @@ static void renderApp(
 		app.lab,
 		app.renderer,
 		app.developmentCamera.position.chunk,
-		viewProjection);
+		viewProjection,
+		timeSeconds);
 }
 
 /***********************************************************
@@ -531,7 +552,9 @@ static bool runGameLoop(ApplicationState& app)
 			renderApp(
 				app,
 				interpolationAlpha,
-				frameRenderInfo);
+				frameRenderInfo,
+				static_cast<float>(
+					timing.totalGameTime));
 
 			renderAppDebugUi(
 				app.lab,

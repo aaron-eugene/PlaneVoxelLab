@@ -12,6 +12,10 @@
 //
 // This module does not own chunks, density fields, render resources, or active
 // experiment state.
+// 
+// The lookup depends on two invariants:
+//	1. SurfaceMap::chunks is sorted by X → Z → Y, with unique chunk coordinates.
+//	2. Each chunk's voxels vector is sorted by Z → X → Y, with unique voxel coordinates.
 //
 ///////////////////////////////////////////////////////////////////////////////
 
@@ -41,6 +45,19 @@ struct SurfaceMap
 	std::vector<DiscoveredSurfaceChunk> chunks = {};
 	std::vector<SurfaceChunkColumn> columns = {};
 };
+
+/***********************************************************
+* Surface Map Lookup
+************************************************************/
+
+const DiscoveredSurfaceChunk* findSurfaceChunk(
+	const SurfaceMap& surfaceMap,
+	const ChunkCoord& coord);
+
+bool containsSurfaceVoxel(
+	const SurfaceMap& surfaceMap,
+	const ChunkCoord& chunkCoord,
+	const VoxelCoord& voxelCoord);
 
 /***********************************************************
 * Surface Map Lifecycle

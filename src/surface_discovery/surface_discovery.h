@@ -28,7 +28,8 @@ struct HeightmapDensityField;
 ************************************************************/
 
 // Identifies a surface-crossing voxel by its chunk-local coordinate.
-// Discovered surface voxels have no guaranteed traversal order.
+// Surface voxels are discovered in Z, X, Y order, with Y
+// changing fastest.
 struct SurfaceVoxel
 {
 	VoxelCoord coord = {};

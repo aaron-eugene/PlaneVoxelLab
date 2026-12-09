@@ -32,6 +32,15 @@ struct ColorShader
 	int viewProjectionLocation = -1;
 };
 
+struct VoxelHighlightShader
+{
+	ShaderProgram program = {};
+
+	int modelLocation = -1;
+	int viewProjectionLocation = -1;
+	int timeSecondsLocation = -1;
+};
+
 struct StandardShader
 {
 	ShaderProgram program = {};
@@ -54,10 +63,13 @@ struct StandardShader
 struct Renderer
 {
 	ColorShader colorShader = {};
-	StandardShader standardShader = {};
-	SurfaceShader surfaceShader = {};
-	SkyShader skyShader = {};
+	VoxelHighlightShader voxelHighlightShader = {};
 
+	StandardShader standardShader = {};
+	
+	SurfaceShader surfaceShader = {};
+	
+	SkyShader skyShader = {};
 	SkyRenderSettings skySettings = {};
 };
 
@@ -107,3 +119,10 @@ void renderSurfaceMesh(
 void renderSky(
 	const Renderer& renderer,
 	const glm::mat4& inverseSkyViewProjection);
+
+void renderVoxelHighlightMesh(
+	const Renderer& renderer,
+	const GpuMesh& mesh,
+	const glm::mat4& model,
+	const glm::mat4& viewProjection,
+	float timeSeconds);
