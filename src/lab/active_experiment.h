@@ -18,6 +18,7 @@
 
 #include <glm/mat4x4.hpp>
 
+struct EffectiveTerrainMap;
 struct Renderer;
 struct StandardRenderSettings;
 
@@ -62,7 +63,8 @@ typedef FragmentCleanupExperiment ActiveExperiment;
 bool initializeActiveExperiment(
 	ActiveExperiment& experiment,
 	const LabWorld& world,
-	const TerrainEdits& edits);
+	const TerrainEdits& edits,
+	const EffectiveTerrainMap& effectiveTerrainMap);
 
 void shutdownActiveExperiment(
 	ActiveExperiment& experiment);
@@ -81,7 +83,8 @@ void updateActiveExperiment(
 bool rebuildActiveExperiment(
 	ActiveExperiment& experiment,
 	const LabWorld& world,
-	const TerrainEdits& edits);
+	const TerrainEdits& edits,
+	const EffectiveTerrainMap& effectiveTerrainMap);
 
 /***********************************************************
 * Active Experiment Rendering

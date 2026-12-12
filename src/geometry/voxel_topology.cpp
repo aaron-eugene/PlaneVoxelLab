@@ -140,6 +140,17 @@ static constexpr VoxelFace VOXEL_FACES[VOXEL_FACE_COUNT] =
 	{ { 4, 5, 6, 7 } }  // +Z
 };
 
+static constexpr VoxelFaceNeighborOffset
+VOXEL_FACE_NEIGHBOR_OFFSETS[VOXEL_FACE_COUNT] =
+{
+	{ -1,  0,  0 }, // -X
+	{  1,  0,  0 }, // +X
+	{  0, -1,  0 }, // -Y
+	{  0,  1,  0 }, // +Y
+	{  0,  0, -1 }, // -Z
+	{  0,  0,  1 }  // +Z
+};
+
 /***********************************************************
 * Voxel Corner Topology
 ************************************************************/
@@ -170,6 +181,14 @@ glm::vec3 getVoxelCenterMetricOffset()
 		VOXEL_SIZE_METERS * 0.5f,
 		VOXEL_SIZE_METERS * 0.5f,
 		VOXEL_SIZE_METERS * 0.5f);
+}
+
+VoxelFaceNeighborOffset getVoxelFaceNeighborOffset(
+	uint32_t faceIndex)
+{
+	assert(faceIndex < VOXEL_FACE_COUNT);
+
+	return VOXEL_FACE_NEIGHBOR_OFFSETS[faceIndex];
 }
 
 /***********************************************************

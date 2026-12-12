@@ -66,24 +66,48 @@ static int getGlfwKeyForAction(InputAction action)
 	case InputAction::ToggleChunkWireframes:
 		return GLFW_KEY_3;
 
+	case InputAction::ExcavateVoxel:
+		assert(false);
+
 	default:
 		assert(false);
 		return GLFW_KEY_UNKNOWN;
 	}
 }
 
-static void updateActionState(InputState& input, GLFWwindow* window)
+static void updateActionState(
+	InputState& input,
+	GLFWwindow* window)
 {
 	for (uint32_t actionIndex = 0;
 		actionIndex < static_cast<uint32_t>(InputAction::Count);
 		++actionIndex)
 	{
-		input.previousActions[actionIndex] = input.actions[actionIndex];
+		input.previousActions[actionIndex] =
+			input.actions[actionIndex];
 
-		InputAction action = static_cast<InputAction>(actionIndex);
-		int glfwKey = getGlfwKeyForAction(action);
+		const InputAction action =
+			static_cast<InputAction>(actionIndex);
 
-		input.actions[actionIndex] = glfwGetKey(window, glfwKey) == GLFW_PRESS;
+		if (action == InputAction::ExcavateVoxel)
+		{
+			input.actions[actionIndex] =
+				glfwGetMouseButton(
+					window,
+					GLFW_MOUSE_BUTTON_LEFT) ==
+				GLFW_PRESS;
+
+			continue;
+		}
+
+		const int glfwKey =
+			getGlfwKeyForAction(action);
+
+		input.actions[actionIndex] =
+			glfwGetKey(
+				window,
+				glfwKey) ==
+			GLFW_PRESS;
 	}
 }
 

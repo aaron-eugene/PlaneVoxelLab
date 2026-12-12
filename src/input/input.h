@@ -35,6 +35,8 @@ enum class InputAction : uint8_t
 	ToggleActiveExperiment,
 	ToggleChunkWireframes,
 
+	ExcavateVoxel,
+
 	Count
 };
 

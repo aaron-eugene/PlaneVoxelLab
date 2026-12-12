@@ -22,17 +22,18 @@
 * Terrain Edit Types
 ************************************************************/
 
-enum class VoxelEditState : uint8_t
+enum class VoxelOverride : uint8_t
 {
-	Unmodified,
-	Excavated
+	None,
+	ForceEmpty,
+	ForceSolid	// Voxel contains placed solid geometry - not necessarily filled
 };
 
 struct TerrainEditChunk
 {
 	ChunkCoord coord = {};
 
-	std::array<VoxelEditState, CHUNK_VOXEL_COUNT> voxels = {};
+	std::array<VoxelOverride, CHUNK_VOXEL_COUNT> voxels = {};
 };
 
 struct TerrainEdits

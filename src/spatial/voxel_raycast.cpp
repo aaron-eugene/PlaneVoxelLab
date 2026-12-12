@@ -1,8 +1,10 @@
+
 ///////////////////////////////////////////////////////////////////////////////
 // spatial/voxel_raycast.cpp
 // =========================
 //
-// Implements voxel-grid traversal using 3D DDA.
+// Implements voxel-grid traversal using 3D DDA and
+// caller-provided intersection testing.
 //
 ///////////////////////////////////////////////////////////////////////////////
 
@@ -14,24 +16,27 @@
 #include <glm/geometric.hpp>
 #include <glm/vec3.hpp>
 
+#include <algorithm>
 #include <cassert>
 #include <cmath>
 #include <limits>
 
 /***********************************************************
-* Surface Voxel Raycasting
+* Voxel Raycasting
 ************************************************************/
 
-VoxelRaycastHit raycastSurfaceVoxels(
-	const SurfaceMap& surfaceMap,
+VoxelRaycastHit raycastVoxels(
 	const WorldPosition& origin,
 	const glm::vec3& direction,
-	float maxDistanceMeters)
+	float maxDistanceMeters,
+	VoxelRaycastTest test,
+	void* userData)
 {
 	VoxelRaycastHit result = {};
 
 	assert(isWorldPositionCanonical(origin));
 	assert(maxDistanceMeters >= 0.0f);
+	assert(test != nullptr);
 
 	const float directionLength =
 		glm::length(direction);
@@ -39,7 +44,8 @@ VoxelRaycastHit raycastSurfaceVoxels(
 	assert(std::isfinite(directionLength));
 
 	if (directionLength <= 0.0f ||
-		maxDistanceMeters <= 0.0f)
+		maxDistanceMeters <= 0.0f ||
+		test == nullptr)
 	{
 		return result;
 	}
@@ -120,6 +126,10 @@ VoxelRaycastHit raycastSurfaceVoxels(
 
 	while (entryDistance <= maxDistanceMeters)
 	{
+		//--------------------------------------------------
+		// Resolve Current Voxel
+		//--------------------------------------------------
+
 		const glm::vec3 voxelCenter =
 			(glm::vec3(voxel) +
 				glm::vec3(0.5f)) *
@@ -134,18 +144,9 @@ VoxelRaycastHit raycastSurfaceVoxels(
 			getVoxelCoordFromWorldPosition(
 				voxelPosition);
 
-		if (containsSurfaceVoxel(
-			surfaceMap,
-			voxelPosition.chunk,
-			voxelCoord))
-		{
-			result.hit = true;
-			result.chunk = voxelPosition.chunk;
-			result.voxel = voxelCoord;
-			result.distanceMeters = entryDistance;
-
-			return result;
-		}
+		//--------------------------------------------------
+		// Calculate Voxel Exit Distance
+		//--------------------------------------------------
 
 		const float nextDistance =
 			std::min(
@@ -153,6 +154,52 @@ VoxelRaycastHit raycastSurfaceVoxels(
 				std::min(
 					nextBoundaryDistance.y,
 					nextBoundaryDistance.z));
+
+		const float exitDistance =
+			std::min(
+				nextDistance,
+				maxDistanceMeters);
+
+		//--------------------------------------------------
+		// Test Candidate Voxel
+		//--------------------------------------------------
+
+		VoxelRaycastCandidate candidate = {};
+
+		candidate.chunk = voxelPosition.chunk;
+		candidate.voxel = voxelCoord;
+		candidate.entryDistanceMeters = entryDistance;
+		candidate.exitDistanceMeters = exitDistance;
+
+		float hitDistance = 0.0f;
+
+		if (test(
+			candidate,
+			origin,
+			rayDirection,
+			hitDistance,
+			userData))
+		{
+			assert(std::isfinite(hitDistance));
+			assert(hitDistance >= entryDistance);
+			assert(hitDistance <= exitDistance);
+
+			if (std::isfinite(hitDistance) &&
+				hitDistance >= entryDistance &&
+				hitDistance <= exitDistance)
+			{
+				result.hit = true;
+				result.chunk = candidate.chunk;
+				result.voxel = candidate.voxel;
+				result.distanceMeters = hitDistance;
+
+				return result;
+			}
+		}
+
+		//--------------------------------------------------
+		// Advance DDA Traversal
+		//--------------------------------------------------
 
 		if (nextDistance > maxDistanceMeters ||
 			!std::isfinite(nextDistance))
@@ -179,4 +226,63 @@ VoxelRaycastHit raycastSurfaceVoxels(
 	}
 
 	return result;
+}
+
+/***********************************************************
+* Surface Voxel Raycasting (Compatibility)
+************************************************************/
+
+namespace
+{
+	struct SurfaceVoxelRaycastContext
+	{
+		const SurfaceMap* surfaceMap = nullptr;
+	};
+}
+
+static bool testSurfaceVoxel(
+	const VoxelRaycastCandidate& candidate,
+	const WorldPosition& origin,
+	const glm::vec3& direction,
+	float& hitDistanceMeters,
+	void* userData)
+{
+	(void)origin;
+	(void)direction;
+
+	assert(userData != nullptr);
+
+	const SurfaceVoxelRaycastContext& context =
+		*static_cast<const SurfaceVoxelRaycastContext*>(
+			userData);
+
+	if (!containsSurfaceVoxel(
+		*context.surfaceMap,
+		candidate.chunk,
+		candidate.voxel))
+	{
+		return false;
+	}
+
+	hitDistanceMeters =
+		candidate.entryDistanceMeters;
+
+	return true;
+}
+
+VoxelRaycastHit raycastSurfaceVoxels(
+	const SurfaceMap& surfaceMap,
+	const WorldPosition& origin,
+	const glm::vec3& direction,
+	float maxDistanceMeters)
+{
+	SurfaceVoxelRaycastContext context = {};
+	context.surfaceMap = &surfaceMap;
+
+	return raycastVoxels(
+		origin,
+		direction,
+		maxDistanceMeters,
+		testSurfaceVoxel,
+		&context);
 }

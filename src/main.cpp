@@ -428,6 +428,19 @@ static bool updateFrame(
 		app.developmentCamera.position,
 		cameraForward);
 
+	//--------------------------------------------------
+	// Terrain Editing
+	//--------------------------------------------------
+
+	if (app.cursorLocked &&
+		wasActionPressed(
+			app.input,
+			InputAction::ExcavateVoxel))
+	{
+		excavateLabTargetedVoxel(
+			app.lab);
+	}
+
 	return true;
 }
 

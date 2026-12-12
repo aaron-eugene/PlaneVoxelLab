@@ -8,6 +8,8 @@
 
 #include "lab/lab.h"
 
+#include "effective_terrain/effective_terrain_map.h"
+#include "geometry/voxel_topology.h"
 #include "input/input.h"
 #include "lab/active_experiment.h"
 #include "lab_debug/chunk_wireframes.h"
@@ -17,11 +19,60 @@
 #include "renderer/renderer.h"
 #include "surface_map/surface_map.h"
 #include "surface_ref/surface_ref.h"
+#include "terrain_edit/terrain_edit.h"
 
 #include <imgui/imgui.h>
 
 #include <cstdint>
 #include <cstdio>
+
+/***********************************************************
+* Effective Terrain Rebuilding
+************************************************************/
+
+static void rebuildLabEffectiveTerrain(
+	Lab& lab)
+{
+	rebuildEffectiveTerrainMap(
+		lab.effectiveTerrainMap,
+		lab.world.chunks,
+		lab.world.surfaceMap,
+		lab.terrainEdits);
+}
+
+/***********************************************************
+* Lab Terrain Editing
+************************************************************/
+
+bool excavateLabTargetedVoxel(
+	Lab& lab)
+{
+	const VoxelRaycastHit& target =
+		lab.voxelSelection.target;
+
+	if (!target.hit)
+	{
+		return false;
+	}
+
+	TerrainEditChunk& editChunk =
+		getOrCreateTerrainEditChunk(
+			lab.terrainEdits,
+			target.chunk);
+
+	if (!excavateVoxel(
+		editChunk,
+		target.voxel))
+	{
+		return false;
+	}
+
+	rebuildLabEffectiveTerrain(lab);
+
+	lab.requests.rebuildActiveExperiment = true;
+
+	return true;
+}
 
 /***********************************************************
 * Lab Lifecycle
@@ -36,6 +87,8 @@ bool initializeLab(
 	lab.showChunkWireframes = false;
 
 	initializeLabWorld(lab.world);
+
+	rebuildLabEffectiveTerrain(lab);
 
 	if (!initializeSurfaceRef(
 		lab.surfaceRef,
@@ -64,7 +117,8 @@ bool initializeLab(
 	if (!initializeActiveExperiment(
 		lab.activeExperiment,
 		lab.world,
-		lab.terrainEdits))
+		lab.terrainEdits,
+		lab.effectiveTerrainMap))
 	{
 		shutdownLab(lab);
 		return false;
@@ -106,6 +160,8 @@ static bool rebuildLabDensityData(
 	rebuildLabWorldDensityData(
 		lab.world);
 
+	rebuildLabEffectiveTerrain(lab);
+
 	if (!rebuildSurfaceRef(
 		lab.surfaceRef,
 		lab.world.chunks,
@@ -120,7 +176,8 @@ static bool rebuildLabDensityData(
 	if (!rebuildActiveExperiment(
 		lab.activeExperiment,
 		lab.world,
-		lab.terrainEdits))
+		lab.terrainEdits,
+		lab.effectiveTerrainMap))
 	{
 		std::printf(
 			"Failed to rebuild active experiment after density change.\n");
@@ -147,7 +204,8 @@ static bool processLabRequests(
 		if (!rebuildActiveExperiment(
 			lab.activeExperiment,
 			lab.world,
-			lab.terrainEdits))
+			lab.terrainEdits,
+			lab.effectiveTerrainMap))
 		{
 			std::printf(
 				"Failed to rebuild active experiment "
@@ -471,6 +529,66 @@ static void renderSurfaceReferenceStatistics(
 }
 
 /***********************************************************
+* Effective Terrain Statistics
+************************************************************/
+
+static void renderEffectiveTerrainStatistics(
+	const EffectiveTerrainMap& terrainMap)
+{
+	uint64_t voxelCount = 0;
+	uint64_t densityCrossingCount = 0;
+	uint64_t excavationFaceCount = 0;
+
+	for (const EffectiveTerrainChunk& chunk :
+		terrainMap.chunks)
+	{
+		for (const EffectiveTerrainVoxel& voxel :
+			chunk.voxels)
+		{
+			++voxelCount;
+
+			if (voxel.hasDensityCrossing)
+			{
+				++densityCrossingCount;
+			}
+
+			for (uint32_t faceIndex = 0;
+				faceIndex < VOXEL_FACE_COUNT;
+				++faceIndex)
+			{
+				if ((voxel.excavationFaceMask &
+					(1u << faceIndex)) != 0)
+				{
+					++excavationFaceCount;
+				}
+			}
+		}
+	}
+
+	ImGui::SeparatorText(
+		"Effective Terrain");
+
+	ImGui::Text(
+		"Effective chunks: %zu",
+		terrainMap.chunks.size());
+
+	ImGui::Text(
+		"Effective voxels: %llu",
+		static_cast<unsigned long long>(
+			voxelCount));
+
+	ImGui::Text(
+		"Density crossings: %llu",
+		static_cast<unsigned long long>(
+			densityCrossingCount));
+
+	ImGui::Text(
+		"Excavation faces: %llu",
+		static_cast<unsigned long long>(
+			excavationFaceCount));
+}
+
+/***********************************************************
 * Debug UI
 ************************************************************/
 
@@ -526,6 +644,13 @@ void renderLabDebugUiContent(
 
 	renderSurfaceReferenceStatistics(
 		lab.surfaceRef);
+
+	//--------------------------------------------------
+	// Effective Terrain Stats
+	//--------------------------------------------------
+
+	renderEffectiveTerrainStatistics(
+		lab.effectiveTerrainMap);
 
 	//--------------------------------------------------
 	// Voxel Selection

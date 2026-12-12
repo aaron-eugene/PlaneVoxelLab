@@ -20,25 +20,29 @@
 bool initializeActiveExperiment(
 	ActiveExperiment& experiment,
 	const LabWorld& world,
-	const TerrainEdits& edits)
+	const TerrainEdits& edits,
+	const EffectiveTerrainMap& effectiveTerrainMap)
 {
 #if LAB_ACTIVE_EXPERIMENT == LAB_EXPERIMENT_NONE
 	(void)experiment;
 	(void)world;
 	(void)edits;
+	(void)effectiveTerrainMap;
 	return true;
 
 #elif LAB_ACTIVE_EXPERIMENT == LAB_EXPERIMENT_XZ_COLUMNAR
+	(void)effectiveTerrainMap;
 	return initializeXZColumnarExperiment(
 		experiment, 
 		world,
 		edits);
 
 #elif LAB_ACTIVE_EXPERIMENT == LAB_EXPERIMENT_FRAGMENT_CLEANUP
+	(void)edits;
 	return initializeFragmentCleanupExperiment(
 		experiment,
 		world,
-		edits);
+		effectiveTerrainMap);
 
 #else
 #error Unknown LAB_ACTIVE_EXPERIMENT
@@ -94,25 +98,29 @@ void updateActiveExperiment(
 bool rebuildActiveExperiment(
 	ActiveExperiment& experiment,
 	const LabWorld& world,
-	const TerrainEdits& edits)
+	const TerrainEdits& edits,
+	const EffectiveTerrainMap& effectiveTerrainMap)
 {
 #if LAB_ACTIVE_EXPERIMENT == LAB_EXPERIMENT_NONE
 	(void)experiment;
 	(void)world;
 	(void)edits;
+	(void)effectiveTerrainMap;
 	return true;
 
 #elif LAB_ACTIVE_EXPERIMENT == LAB_EXPERIMENT_XZ_COLUMNAR
+	(void)effectiveTerrainMap;
 	return rebuildXZColumnarExperiment(
 		experiment, 
 		world,
 		edits);
 
 #elif LAB_ACTIVE_EXPERIMENT == LAB_EXPERIMENT_FRAGMENT_CLEANUP
+	(void)edits;
 	return rebuildFragmentCleanupExperiment(
 		experiment,
 		world,
-		edits);
+		effectiveTerrainMap);
 
 #else
 #error Unknown LAB_ACTIVE_EXPERIMENT

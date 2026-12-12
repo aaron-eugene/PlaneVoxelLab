@@ -1,8 +1,10 @@
+
 ///////////////////////////////////////////////////////////////////////////////
 // spatial/voxel_raycast.h
 // =======================
 //
-// Declares voxel-grid raycasting against discovered surface voxels.
+// Declares voxel-grid ray traversal and callback-based
+// intersection testing.
 //
 ///////////////////////////////////////////////////////////////////////////////
 
@@ -28,8 +30,35 @@ struct VoxelRaycastHit
 	float distanceMeters = 0.0f;
 };
 
+struct VoxelRaycastCandidate
+{
+	ChunkCoord chunk = {};
+	VoxelCoord voxel = {};
+
+	float entryDistanceMeters = 0.0f;
+	float exitDistanceMeters = 0.0f;
+};
+
+using VoxelRaycastTest = bool (*)(
+	const VoxelRaycastCandidate& candidate,
+	const WorldPosition& origin,
+	const glm::vec3& direction,
+	float& hitDistanceMeters,
+	void* userData);
+
 /***********************************************************
-* Surface Voxel Raycasting
+* Voxel Raycasting
+************************************************************/
+
+VoxelRaycastHit raycastVoxels(
+	const WorldPosition& origin,
+	const glm::vec3& direction,
+	float maxDistanceMeters,
+	VoxelRaycastTest test,
+	void* userData);
+
+/***********************************************************
+* Surface Voxel Raycasting (Compatibility)
 ************************************************************/
 
 VoxelRaycastHit raycastSurfaceVoxels(

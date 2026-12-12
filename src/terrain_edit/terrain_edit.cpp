@@ -85,13 +85,13 @@ bool excavateVoxel(
 		getVoxelIndexInChunk(voxelCoord);
 
 	if (editChunk.voxels[index] ==
-		VoxelEditState::Excavated)
+		VoxelOverride::ForceEmpty)
 	{
 		return false;
 	}
 
 	editChunk.voxels[index] =
-		VoxelEditState::Excavated;
+		VoxelOverride::ForceEmpty;
 
 	return true;
 }
@@ -104,7 +104,7 @@ bool isVoxelExcavated(
 		getVoxelIndexInChunk(voxelCoord);
 
 	return editChunk.voxels[index] ==
-		VoxelEditState::Excavated;
+		VoxelOverride::ForceEmpty;
 }
 
 /***********************************************************

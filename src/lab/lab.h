@@ -12,6 +12,7 @@
 
 #pragma once
 
+#include "effective_terrain/effective_terrain_map.h"
 #include "lab/active_experiment.h"
 #include "lab_debug/chunk_wireframes.h"
 #include "lab_debug/voxel_highlight.h"
@@ -46,6 +47,7 @@ struct Lab
 	LabWorld world = {};
 
 	TerrainEdits terrainEdits = {};
+	EffectiveTerrainMap effectiveTerrainMap = {};
 
 	SurfaceRef surfaceRef = {};
 
@@ -64,6 +66,13 @@ struct Lab
 	bool showActiveExperiment = true;
 	bool showChunkWireframes = false;
 };
+
+/***********************************************************
+* Lab Terrain Editing
+************************************************************/
+
+bool excavateLabTargetedVoxel(
+	Lab& lab);
 
 /***********************************************************
 * Lab Lifecycle

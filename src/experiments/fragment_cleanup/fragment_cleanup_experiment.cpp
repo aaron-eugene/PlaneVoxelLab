@@ -10,9 +10,11 @@
 #include "experiments/fragment_cleanup/fragment_cleanup_experiment.h"
 
 #include "chunk/chunk.h"
+#include "effective_terrain/effective_terrain_map.h"
 #include "experiments/fragment_cleanup/fragment_cleanup_adjacency.h"
 #include "experiments/fragment_cleanup/fragment_cleanup_cross_chunk.h"
 #include "experiments/fragment_cleanup/debug/fragment_cleanup_debug.h"
+#include "geometry/voxel_topology.h"
 #include "lab_world/lab_world.h"
 #include "renderer/gpu_mesh.h"
 #include "renderer/gpu_noise_domain.h"
@@ -190,29 +192,80 @@ static bool generateFragmentCleanupHeightmapNormals(
 * Mesh Building Helpers
 ************************************************************/
 
-static void buildEditedTetrahedraMesh(
+static void buildEffectiveTetrahedraMesh(
 	FragmentCleanupMesh& mesh,
 	const Chunk& chunk,
-	const DiscoveredSurfaceChunk& surfaceChunk,
-	const TerrainEditChunk* editChunk)
+	const EffectiveTerrainChunk& effectiveChunk)
 {
 	clearFragmentCleanupMesh(mesh);
 
-	for (const SurfaceVoxel& surfaceVoxel :
-		surfaceChunk.voxels)
+	for (const EffectiveTerrainVoxel& voxel :
+		effectiveChunk.voxels)
 	{
-		if (editChunk != nullptr &&
-			isVoxelExcavated(
-				*editChunk,
-				surfaceVoxel.coord))
+		//--------------------------------------------------
+		// Begin Voxel Geometry
+		//--------------------------------------------------
+
+		const uint32_t firstIndex =
+			static_cast<uint32_t>(
+				mesh.indices.size());
+
+		//--------------------------------------------------
+		// Density-Derived Surface
+		//--------------------------------------------------
+
+		if (voxel.hasDensityCrossing)
 		{
-			continue;
+			appendFragmentCleanupVoxel(
+				mesh,
+				chunk,
+				voxel.coord);
 		}
 
-		appendFragmentCleanupVoxel(
-			mesh,
-			chunk,
-			surfaceVoxel.coord);
+		//--------------------------------------------------
+		// Excavation-Exposed Faces
+		//--------------------------------------------------
+
+		for (uint32_t faceIndex = 0;
+			faceIndex < VOXEL_FACE_COUNT;
+			++faceIndex)
+		{
+			const uint8_t faceBit =
+				static_cast<uint8_t>(
+					1u << faceIndex);
+
+			if ((voxel.excavationFaceMask &
+				faceBit) == 0)
+			{
+				continue;
+			}
+
+			appendFragmentCleanupExposedFace(
+				mesh,
+				chunk,
+				voxel.coord,
+				faceIndex);
+		}
+
+		//--------------------------------------------------
+		// Record Voxel Geometry Range
+		//--------------------------------------------------
+
+		const uint32_t indexCount =
+			static_cast<uint32_t>(
+				mesh.indices.size()) - firstIndex;
+
+		if (indexCount > 0)
+		{
+			FragmentCleanupVoxelRange voxelRange = {};
+
+			voxelRange.coord = voxel.coord;
+			voxelRange.firstIndex = firstIndex;
+			voxelRange.indexCount = indexCount;
+
+			mesh.voxelRanges.push_back(
+				voxelRange);
+		}
 	}
 }
 
@@ -259,7 +312,7 @@ static bool prepareFragmentCleanupGpuHeightmap(
 bool initializeFragmentCleanupExperiment(
 	FragmentCleanupExperiment& experiment,
 	const LabWorld& world,
-	const TerrainEdits& edits)
+	const EffectiveTerrainMap& effectiveTerrainMap)
 {
 	assert(experiment.meshes.empty());
 	assert(experiment.normalGenerator.sphere.program.handle == 0);
@@ -278,7 +331,7 @@ bool initializeFragmentCleanupExperiment(
 	if (!rebuildFragmentCleanupExperiment(
 		experiment,
 		world,
-		edits))
+		effectiveTerrainMap))
 	{
 		shutdownFragmentCleanupExperiment(
 			experiment);
@@ -320,10 +373,27 @@ void updateFragmentCleanupExperiment(
 * Fragment Cleanup Mesh Rebuilding
 ************************************************************/
 
+static const Chunk* findExperimentChunk(
+	const LabWorld& world,
+	const ChunkCoord& coord)
+{
+	for (const Chunk& chunk : world.chunks)
+	{
+		if (chunk.coord.x == coord.x &&
+			chunk.coord.y == coord.y &&
+			chunk.coord.z == coord.z)
+		{
+			return &chunk;
+		}
+	}
+
+	return nullptr;
+}
+
 bool rebuildFragmentCleanupExperiment(
 	FragmentCleanupExperiment& experiment,
 	const LabWorld& world,
-	const TerrainEdits& edits)
+	const EffectiveTerrainMap& effectiveTerrainMap)
 {
 	//--------------------------------------------------
 	// Prepare GPU Heightmap Configuration
@@ -357,40 +427,37 @@ bool rebuildFragmentCleanupExperiment(
 		experiment);
 
 	experiment.meshes.reserve(
-		world.surfaceMap.chunks.size());
+		effectiveTerrainMap.chunks.size());
 
 	//--------------------------------------------------
 	// Build Chunk-Local CPU Meshes and Topology
 	//--------------------------------------------------
 
-	for (const DiscoveredSurfaceChunk& surfaceChunk :
-		world.surfaceMap.chunks)
+	for (const EffectiveTerrainChunk& effectiveChunk :
+		effectiveTerrainMap.chunks)
 	{
-		assert(
-			surfaceChunk.chunkIndex <
-			world.chunks.size());
+		const Chunk* chunk =
+			findExperimentChunk(
+				world,
+				effectiveChunk.coord);
 
-		const Chunk& chunk =
-			world.chunks[surfaceChunk.chunkIndex];
+		assert(chunk != nullptr);
 
-		assert(chunk.coord.x == surfaceChunk.coord.x);
-		assert(chunk.coord.y == surfaceChunk.coord.y);
-		assert(chunk.coord.z == surfaceChunk.coord.z);
+		if (chunk == nullptr)
+		{
+			destroyFragmentCleanupExperimentMeshes(
+				experiment);
+
+			return false;
+		}
 
 		FragmentCleanupRenderMesh renderMesh = {};
+		renderMesh.coord = effectiveChunk.coord;
 
-		renderMesh.coord = surfaceChunk.coord;
-
-		const TerrainEditChunk* editChunk =
-			findTerrainEditChunk(
-				edits,
-				surfaceChunk.coord);
-
-		buildEditedTetrahedraMesh(
+		buildEffectiveTetrahedraMesh(
 			renderMesh.cpuMesh,
-			chunk,
-			surfaceChunk,
-			editChunk);
+			*chunk,
+			effectiveChunk);
 
 		if (!buildFragmentCleanupAdjacency(
 			renderMesh.cpuMesh))

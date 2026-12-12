@@ -46,6 +46,13 @@ struct VoxelFace
 	uint32_t corners[4] = {};
 };
 
+struct VoxelFaceNeighborOffset
+{
+	int32_t x = 0;
+	int32_t y = 0;
+	int32_t z = 0;
+};
+
 /***********************************************************
 * Voxel Corner Topology
 ************************************************************/
@@ -57,6 +64,9 @@ glm::vec3 getVoxelCornerMetricOffset(
 	uint32_t cornerIndex);
 
 glm::vec3 getVoxelCenterMetricOffset();
+
+VoxelFaceNeighborOffset getVoxelFaceNeighborOffset(
+	uint32_t faceIndex);
 
 /***********************************************************
 * Voxel Edge Topology

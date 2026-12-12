@@ -20,6 +20,7 @@
 #include <cstdint>
 #include <vector>
 
+struct EffectiveTerrainMap;
 struct LabWorld;
 struct Renderer;
 struct StandardRenderSettings;
@@ -61,7 +62,7 @@ struct FragmentCleanupExperiment
 bool initializeFragmentCleanupExperiment(
 	FragmentCleanupExperiment& experiment,
 	const LabWorld& world,
-	const TerrainEdits& edits);
+	const EffectiveTerrainMap& effectiveTerrainMap);
 
 void shutdownFragmentCleanupExperiment(
 	FragmentCleanupExperiment& experiment);
@@ -80,7 +81,7 @@ void updateFragmentCleanupExperiment(
 bool rebuildFragmentCleanupExperiment(
 	FragmentCleanupExperiment& experiment,
 	const LabWorld& world,
-	const TerrainEdits& edits);
+	const EffectiveTerrainMap& effectiveTerrainMap);
 
 /***********************************************************
 * Fragment Cleanup Rendering

@@ -19,6 +19,5 @@
 ************************************************************/
 
 TerrainTile classifyTerrainMaterial(
-	const ChunkCoord& chunkCoord,
-	const glm::vec3& position,
-	const glm::vec3& normal);
+	const WorldPosition& worldPosition,
+	const glm::vec3& normal);;

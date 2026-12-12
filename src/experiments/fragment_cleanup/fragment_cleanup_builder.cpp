@@ -223,7 +223,8 @@ static bool appendOrientedTriangle(
 	const glm::vec3& pointC,
 	const glm::vec3& desiredNormalDirection,
 	bool& windingReversed,
-	TerrainTile& material)
+	TerrainTile& material,
+	const glm::vec3* colorOverride)
 {
 	windingReversed = false;
 
@@ -259,13 +260,22 @@ static bool appendOrientedTriangle(
 	const glm::vec3 triangleCentroid =
 		(pointA + finalPointB + finalPointC) / 3.0f;
 
+	const WorldPosition worldPosition =
+		makeWorldPosition(
+			chunkCoord,
+			triangleCentroid);
+
+	assert(isWorldPositionCanonical(
+		worldPosition));
+
 	material =
 		classifyTerrainMaterial(
-			chunkCoord,
-			triangleCentroid,
+			worldPosition,
 			normal);
 
 	const glm::vec3 color =
+		colorOverride != nullptr ?
+		*colorOverride :
 		selectTerrainFacetColor(
 			material,
 			normal);
@@ -336,7 +346,8 @@ static void addOrientedTriangle(
 			pointC.position,
 			desiredNormalDirection,
 			windingReversed,
-			material);
+			material,
+			nullptr);
 
 	FragmentCleanupTopologyTriangle topologyTriangle = {};
 
@@ -393,7 +404,8 @@ static void addOrientedTriangle(
 		pointC,
 		desiredNormalDirection,
 		windingReversed,
-		material);
+		material,
+		nullptr);
 }
 
 /***********************************************************
@@ -956,10 +968,6 @@ void appendFragmentCleanupVoxel(
 	const Chunk& chunk,
 	const VoxelCoord& voxelCoord)
 {
-	const uint32_t firstIndex =
-		static_cast<uint32_t>(
-			mesh.indices.size());
-
 	glm::vec3 voxelCornerPositions[VOXEL_CORNER_COUNT] = {};
 	float voxelCornerDensities[VOXEL_CORNER_COUNT] = {};
 
@@ -980,21 +988,5 @@ void appendFragmentCleanupVoxel(
 			voxelCornerPositions,
 			voxelCornerDensities,
 			tetrahedronIndex);
-	}
-
-	const uint32_t indexCount =
-		static_cast<uint32_t>(
-			mesh.indices.size()) - firstIndex;
-
-	if (indexCount > 0)
-	{
-		FragmentCleanupVoxelRange voxelRange = {};
-
-		voxelRange.coord = voxelCoord;
-		voxelRange.firstIndex = firstIndex;
-		voxelRange.indexCount = indexCount;
-
-		mesh.voxelRanges.push_back(
-			voxelRange);
 	}
 }

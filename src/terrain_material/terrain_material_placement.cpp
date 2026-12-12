@@ -16,6 +16,7 @@
 #include <glm/vec3.hpp>
 
 #include <algorithm>
+#include <cassert>
 #include <cmath>
 #include <cstdint>
 
@@ -167,18 +168,20 @@ static bool isBelowPerturbedBoundary(
 }
 
 static float sampleBoundaryNoise(
-	const ChunkCoord& chunkCoord,
-	const glm::vec3& position)
+	const WorldPosition& worldPosition)
 {
+	assert(isWorldPositionCanonical(
+		worldPosition));
+
 	const WorldMetricCoordinate worldX =
 		getWorldMetricCoordinate(
-			chunkCoord.x,
-			position.x);
+			worldPosition.chunk.x,
+			worldPosition.localPosition.x);
 
 	const WorldMetricCoordinate worldZ =
 		getWorldMetricCoordinate(
-			chunkCoord.z,
-			position.z);
+			worldPosition.chunk.z,
+			worldPosition.localPosition.z);
 
 	return sampleFractalValueNoise2d(
 		worldX.wholeMeters,
@@ -191,7 +194,6 @@ static float sampleBoundaryNoise(
 		BOUNDARY_NOISE_LACUNARITY,
 		BOUNDARY_NOISE_SEED);
 }
-
 
 /***********************************************************
 * Grass Placement Helpers
@@ -208,18 +210,20 @@ static float smoothMaterialTransition(
 }
 
 static float sampleGrassCoverageNoise(
-	const ChunkCoord& chunkCoord,
-	const glm::vec3& position)
+	const WorldPosition& worldPosition)
 {
+	assert(isWorldPositionCanonical(
+		worldPosition));
+
 	const WorldMetricCoordinate worldX =
 		getWorldMetricCoordinate(
-			chunkCoord.x,
-			position.x);
+			worldPosition.chunk.x,
+			worldPosition.localPosition.x);
 
 	const WorldMetricCoordinate worldZ =
 		getWorldMetricCoordinate(
-			chunkCoord.z,
-			position.z);
+			worldPosition.chunk.z,
+			worldPosition.localPosition.z);
 
 	const float noise =
 		sampleFractalValueNoise2d(
@@ -302,12 +306,14 @@ static float getGrassElevationSuitability(
 }
 
 static bool shouldExtendGrass(
-	const ChunkCoord& chunkCoord,
-	const glm::vec3& position,
+	const WorldPosition& worldPosition,
 	const glm::vec3& normal,
 	const WorldMetricCoordinate& worldHeight,
 	TerrainTile baselineTile)
 {
+	assert(isWorldPositionCanonical(
+		worldPosition));
+	
 	const float elevationSuitability =
 		getGrassElevationSuitability(
 			worldHeight,
@@ -335,8 +341,7 @@ static bool shouldExtendGrass(
 
 	const float coverage =
 		sampleGrassCoverageNoise(
-			chunkCoord,
-			position);
+			worldPosition);
 
 	return coverage < suitability;
 }
@@ -346,19 +351,20 @@ static bool shouldExtendGrass(
 ************************************************************/
 
 TerrainTile classifyTerrainMaterial(
-	const ChunkCoord& chunkCoord,
-	const glm::vec3& position,
+	const WorldPosition& worldPosition,
 	const glm::vec3& normal)
 {
+	assert(isWorldPositionCanonical(
+		worldPosition));
+
 	const WorldMetricCoordinate worldHeight =
 		getWorldMetricCoordinate(
-			chunkCoord.y,
-			position.y);
+			worldPosition.chunk.y,
+			worldPosition.localPosition.y);
 
 	const float noiseValue =
 		sampleBoundaryNoise(
-			chunkCoord,
-			position);
+			worldPosition);
 
 	//--------------------------------------------------
 	// Baseline Material Classification
@@ -393,8 +399,7 @@ TerrainTile classifyTerrainMaterial(
 	//--------------------------------------------------
 
 	if (shouldExtendGrass(
-		chunkCoord,
-		position,
+		worldPosition,
 		normal,
 		worldHeight,
 		tile))

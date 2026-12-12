@@ -109,6 +109,9 @@
     <Filter Include="src\experiments\fragment_cleanup\debug">
       <UniqueIdentifier>{0184dd84-326f-4967-b025-966606c1058a}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\effective_terrain">
+      <UniqueIdentifier>{5a699fe6-0534-4e7f-ae1f-f84c2c16e2b8}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <None Include="assets\shaders\color.frag">
@@ -401,6 +404,12 @@
     <ClCompile Include="src\lab_debug\voxel_highlight.cpp">
       <Filter>src\lab_debug</Filter>
     </ClCompile>
+    <ClCompile Include="src\effective_terrain\effective_terrain_map.cpp">
+      <Filter>src\effective_terrain</Filter>
+    </ClCompile>
+    <ClCompile Include="src\experiments\fragment_cleanup\fragment_cleanup_raycast.cpp">
+      <Filter>src\experiments\fragment_cleanup</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src\lab\active_experiment.h">
@@ -597,6 +606,12 @@
     </ClInclude>
     <ClInclude Include="src\lab_debug\voxel_highlight.h">
       <Filter>src\lab_debug</Filter>
+    </ClInclude>
+    <ClInclude Include="src\effective_terrain\effective_terrain_map.h">
+      <Filter>src\effective_terrain</Filter>
+    </ClInclude>
+    <ClInclude Include="src\experiments\fragment_cleanup\fragment_cleanup_raycast.h">
+      <Filter>src\experiments\fragment_cleanup</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>
